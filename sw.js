@@ -1,7 +1,7 @@
 // My Money Book: keeps the app itself on this phone, so it opens at once, even without internet.
 // Your money data is not kept here (the app keeps its own copy in the phone's storage), and reading or saving
-// always goes straight to Google through your private link.
-const VERSION = 'mmb-13';
+// always goes straight to Google through your private link. Photos you looked at stay in 'mmb-photos' (kept by the app).
+const VERSION = 'mmb-14';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'mmb-fonts').map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'mmb-fonts' && k !== 'mmb-photos').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

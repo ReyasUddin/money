@@ -499,6 +499,80 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
 .chkmark { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 8px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green); font: 600 13px var(--font); border-bottom: 0 !important; }
 .acct-hits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .acct-hits .whochip.sm > span:not(.ic) { max-width: 260px; }
+/* version 14: photos of your transactions, PDF statements */
+:root { --ph-cam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375877d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E"); }
+img[data-ph]:not([src]) { opacity: 0; }
+.phm { position: relative; flex: none; width: 38px; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2) var(--ph-cam) center / 20px no-repeat; cursor: zoom-in; }
+.phm img, .phth img, .phcell .im img, .ic.phic img, .pd-pic img, .pdf-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phm b { position: absolute; right: 2px; bottom: 2px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: rgba(7, 30, 22, .8); color: #fff; font: 700 10.5px/16px var(--num); text-align: center; }
+.ic.phic { padding: 0; overflow: hidden; background: var(--surface-2) var(--ph-cam) center / 22px no-repeat; }
+.prow .phm { align-self: center; }
+.phstrip, .phblock { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--surface-2); margin-bottom: 14px; }
+.panel > .phblock { margin: 0; border: 0; padding: 0; background: none; }
+.phs-h { display: flex; align-items: center; gap: 10px; }
+.phs-ic { width: 36px; height: 36px; border-radius: 11px; background: var(--sky-soft); display: grid; place-items: center; font-size: 17px; flex: none; }
+.phs-h .t { flex: 1; min-width: 0; }
+.phs-h .t b { display: block; font-size: 15px; }
+.phs-h .t small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.phs-list { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.phs-list::-webkit-scrollbar { display: none; }
+.phth { position: relative; flex: none; width: 74px; height: 74px; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface) var(--ph-cam) center / 26px no-repeat; cursor: zoom-in; }
+.phth.busy, .pd-pic.wait { display: grid; place-items: center; background: var(--surface); }
+.phth.busy::after, .pd-pic.wait::after { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--green); animation: phspin .8s linear infinite; }
+@keyframes phspin { to { transform: rotate(360deg); } }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin-top: 10px; }
+.phcell { padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); text-align: left; display: block; min-width: 0; cursor: zoom-in; color: var(--ink); }
+.phcell .im { display: block; aspect-ratio: 1; background: var(--surface-2) var(--ph-cam) center / 26px no-repeat; }
+.phcell small { display: block; padding: 4px 7px 5px; font: 500 11.5px/1.3 var(--font); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-acts { margin: -4px 0 12px; }
+.ph-layer { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; }
+.ph-layer.view { background: #050c09; color: #eef5f1; }
+.ph-layer.card { background: rgba(6, 22, 15, .55); align-items: center; justify-content: flex-end; }
+@media (min-width: 720px) { .ph-layer.card { justify-content: center; } }
+.pv { position: relative; display: flex; flex-direction: column; height: 100%; }
+.pv-top { display: flex; align-items: center; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; background: rgba(0, 0, 0, .4); }
+.pv-t { flex: 1; min-width: 0; padding: 0 4px; }
+.pv-t b { display: block; font: 600 15.5px/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-t small { display: block; color: #a9c2b6; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-btn { width: 42px; height: 42px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .1); color: #fff; display: grid; place-items: center; font-size: 18px; flex: none; }
+.pv-btn svg { width: 20px; height: 20px; }
+.pv-btn:disabled { opacity: .4; }
+.pv-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; position: relative; }
+.pv-stage img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
+.pv-stage.zoom { overflow: auto; display: block; -webkit-overflow-scrolling: touch; }
+.pv-stage.zoom img { position: static; max-width: none; max-height: none; margin: 0 auto; cursor: zoom-out; }
+.pv-load { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(0, 0, 0, .65); color: #fff; padding: 6px 12px; border-radius: 99px; font-size: 13px; max-width: 90%; text-align: center; }
+.pv-cap { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .4); font-size: 14px; line-height: 1.45; }
+.pv-cap .muted { color: #a9c2b6; }
+.pv-cap .linkbtn { color: #8fe0bf; margin-top: 4px; }
+.pv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 64px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 30px; line-height: 1; }
+.pv-nav.prev { left: 6px; } .pv-nav.next { right: 6px; }
+.pd { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 24px 24px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .22s ease-out; }
+@media (min-width: 720px) { .pd { border-radius: 24px; padding: 22px 26px 24px; } }
+.pd-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pd-head h3 { flex: 1; margin: 0; font: 700 19px/1.25 var(--num); }
+.pd-pics { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+.pd-pic { position: relative; flex: none; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.pd-pic button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; padding: 0; }
+.pd-pic.sent::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11, 110, 79, .55); color: #fff; font: 700 26px var(--num); }
+.pd-pic.bad { outline: 2px solid var(--pom); }
+.pd-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; padding: 0 10px; margin-bottom: 14px; }
+.pd-list .row { padding: 9px 4px; gap: 10px; }
+.pd-list .row.on { background: var(--green-soft); }
+.pd-list .dt { flex: none; width: 44px; text-align: center; font: 600 11.5px/1.15 var(--num); color: var(--ink-2); }
+.pd-list .dt b { display: block; font-size: 17px; color: var(--ink); }
+.pd-tick { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.pd-list .row.on .pd-tick { background: var(--green); border-color: var(--green); }
+.pdf-phs { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+.pdf-ph { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 2px solid var(--green); aspect-ratio: 1; background: var(--surface-2) var(--ph-cam) center / 24px no-repeat; cursor: pointer; }
+.pdf-ph.off { border-color: var(--line); opacity: .5; }
+.pdf-ph input { position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; accent-color: var(--green); margin: 0; }
+.pdf-ph small { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .55); color: #fff; font: 600 10.5px/1.4 var(--font); padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdf-res { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); margin: 12px 0 10px; }
+.pdf-res img { width: 74px; flex: none; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.pdf-res b { display: block; word-break: break-word; font-size: 14px; }
+.pdf-res small { color: var(--muted); }
+.pdf-step { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; min-height: 20px; }
 </style>
 </head>
 <body>
@@ -540,7 +614,11 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* My Money Book app, version 13 (27 Nov 2026), with Code.gs version 13 (12 works too):
+/* My Money Book app, version 14 (2 Dec 2026), with Code.gs version 14 (13 and 12 work too, without photos):
+   - 14: photos and screenshots of your transactions. Add them to an entry (from its form), to an account (tap it on
+     Accounts, or its list of entries) or to a person (their page). Small copies show next to the entries; tap one to see
+     it full size. PDF statements for an account or a person, with the photos in them: share, download or save in Drive.
+   Version 13 (27 Nov 2026), with Code.gs version 13 (12 works too):
    - 13: a one-time "Set up now" note for the lighter sheet (Code.gs 13 removes formulas only the app needs and works them out itself).
    - 12: the same file runs inside Apps Script (google.script.run) and as an app installed from GitHub Pages. Installed,
      it is kept on the phone (opens at once, even offline) and reads and saves through your private link with your key
@@ -949,7 +1027,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
 
   function useData(d) {
     const prevToday = D ? D.today : null;
-    D = d; TODAY = isoToS(D.today);
+    D = d; TODAY = isoToS(D.today); PHX = null;
     GEN.clear();   // version 8: pictures are drawn again with the new data (company kinds, dollar accounts)
     if (D.v8 && (D.picStamp || '') !== (PICS.stamp || '')) loadPics();
     mergePending();
@@ -1133,8 +1211,10 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     const t = titleFor(S.page);
     $('page-title').textContent = t; $('top-title').textContent = S.page === 'home' ? 'My Money Book' : t;
     const fn = VIEWS[S.page] || VIEWS.home;
+    PHX = null;   // version 14: photos find their entries again with this data
     $('page').innerHTML = queueBar() + fn();
     if (AFTER[S.page]) AFTER[S.page]();
+    phBlocks(); phHydrate();
     if (keep) { const n = $(keep.id); if (n && document.activeElement !== n) { try { n.focus({ preventScroll: true }); n.setSelectionRange(keep.s, keep.e); } catch (e) { /* ignore */ } } }
   }
 
@@ -1161,10 +1241,11 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     if (acct && isNum(r[6])) { const into = fbInto(r, acct); amt = (into ? '+' : '−') + money(r[6]); kind = into ? 'in' : 'out'; }
     // no small picture when the item's own picture is already that person's face ("Mom Expense")
     const face = who && !myPic('item', r[2]) && !itemEmoji(r[2]) ? itemFace(r[2], r[3]) : '';
+    const ph = phMark('fb', r[0]);   // version 14: its photo
     if (face && itemKey(face) === itemKey(who)) return '<button class="row" data-act="entry" data-row="' + r[0] + '">' + itemPic(r[2], r[3]) +
-      '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span><span class="a ' + kind + '">' + amt + '</span></button>';
+      '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + ph + '<span class="a ' + kind + '">' + amt + '</span></button>';
     return '<button class="row" data-act="entry" data-row="' + r[0] + '">' + (who ? '<span class="icw">' + itemPic(r[2], r[3]) + '<span class="wb">' + whoPic(who, 'xs') + '</span></span>' : itemPic(r[2], r[3])) +
-      '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' +
+      '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + ph +
       '<span class="a ' + kind + '">' + amt + '</span></button>';
   }
   function dayGroups(rows) {
@@ -1256,7 +1337,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     sec.latest = '<section class="panel"><h2>Latest entries<span class="grow"></span><button class="linkbtn" data-go="entries">See all</button></h2><div class="rows">' + (recent.length ? recent.map(entryRow).join('') : '<div class="empty">No entries yet.</div>') + '</div></section>';
     const L = ['hero', 'actions', 'work', 'attention', 'tasks', 'categories'], R = ['money', 'upcoming', 'latest'];
     const pick = keys => want.filter(k => keys.indexOf(k) >= 0).map(k => sec[k]).filter(Boolean).join('');
-    return (D.ready ? '' : setupNote()) + (D.v5ready ? '' : v5Note()) + v6Note() + v9Note() + v10Note() + v13Note() + '<div class="grid home-grid"><div class="stack">' + pick(L) + '</div><div class="stack">' + pick(R) + '</div></div>';
+    return (D.ready ? '' : setupNote()) + (D.v5ready ? '' : v5Note()) + v6Note() + v9Note() + v10Note() + v13Note() + v14Note() + '<div class="grid home-grid"><div class="stack">' + pick(L) + '</div><div class="stack">' + pick(R) + '</div></div>';
   };
   /** Home card: tap a company to log minutes (or a total), see today and this month in $ and ৳ next to what you spent. */
   function workCard(st, wst) {
@@ -1363,6 +1444,11 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
   }
   const acSide = (it, acct) => it.ac.find(x => x[0] === acct) || null;
   function itemRow(it, acct) {
+    if (it.src === 'photo') {   // version 14: a photo of the account that is not for one entry, on its date
+      const p = it.p;
+      return '<button class="row" data-act="ph-open" data-id="' + esc(p.id) + '" data-scope="' + esc('acct:' + acct) + '"><span class="ic phic">' + phImg(p) + '</span>' +
+        '<span class="t"><b>' + esc(p.note || 'Photo') + '</b><small><span class="pill p-sky">📷 photo</span><span>not for one entry</span></small></span><span class="a mv">›</span></button>';
+    }
     if (it.src === 'fb') return entryRow(it.r, acct);
     const side = acct ? acSide(it, acct) : null;
     const sign = (side, dflt) => side ? side[1] : dflt;
@@ -1372,17 +1458,17 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
       if (r[6]) bits.push(esc(r[6]));
       if (isNum(r[9])) bits.push('your fee ' + fmtCur(a.cur, r[9]));
       if (r[11]) bits.push(pendPill(r[11]));
-      return '<button class="row" data-act="om-edit" data-row="' + r[0] + '">' + picHtml('person', r[2]) + '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' +
+      return '<button class="row" data-act="om-edit" data-row="' + r[0] + '">' + picHtml('person', r[2]) + '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + phMark('om', r[0]) +
         '<span class="a ' + (s > 0 ? 'in' : 'out') + '">' + (s > 0 ? '+' : '−') + fmtCur(a.cur, a.v) + '</span></button>';
     }
     if (it.src === 'inv') {
       const i = it.r;
       return '<button class="row" data-act="inv-edit" data-row="' + i[0] + '">' + picHtml('company', i[1]) + '<span class="t"><b>Payment from ' + esc(i[1]) + '</b><small><span class="pill p-sky">Income</span>' + (i[2] ? '<span>' + esc(i[2]) + '</span>' : '') +
-        (i[8] && i[8] !== acct ? '<span>' + esc(shortAcct(i[8])) + '</span>' : '') + (i[7] && i[7] !== 'Paid' ? '<span>' + esc(i[7]) + '</span>' : '') + '</small></span><span class="a in">+' + fmtAcct(i[8], it.amt) + '</span></button>';
+        (i[8] && i[8] !== acct ? '<span>' + esc(shortAcct(i[8])) + '</span>' : '') + (i[7] && i[7] !== 'Paid' ? '<span>' + esc(i[7]) + '</span>' : '') + '</small></span>' + phMark('inv', i[0]) + '<span class="a in">+' + fmtAcct(i[8], it.amt) + '</span></button>';
     }
     const c = it.r, from = side && side[1] < 0, to = side && side[1] > 0;
     return '<button class="row" data-act="conv-edit" data-row="' + c[0] + '"><span class="ic">💱</span><span class="t"><b>Dollars to taka</b><small><span>' + esc(shortAcct(c[2] || '?')) + ' → ' + esc(shortAcct(c[5] || '?')) + '</span>' +
-      (isNum(c[6]) ? '<span>৳' + esc(c[6]) + ' a dollar</span>' : '') + '</small></span>' +
+      (isNum(c[6]) ? '<span>৳' + esc(c[6]) + ' a dollar</span>' : '') + '</small></span>' + phMark('conv', c[0]) +
       '<span class="a ' + (from ? 'out' : to ? 'in' : 'mv') + '">' + (from ? '−' + usd(c[3]) : to ? '+' + money(c[4]) : usd(c[3]) + ' → ' + money(c[4])) + '</span></button>';
   }
   /** Items grouped by day (newest first). acct: amounts and day totals seen from that account. mark: where you checked its balance. */
@@ -1416,7 +1502,8 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     const allTime = !!q || (!!acct && f.all);
     let items = allItems();
     if (!allTime) items = items.filter(it => isNum(it.day) && it.day >= B.start && it.day < B.end);
-    if (q) items = items.filter(it => it.text.toLowerCase().indexOf(q) >= 0 || (qAccts.length && it.ac.some(x => qAccts.indexOf(x[0]) >= 0)));
+    const phNotes = it => phFor(it.src, it.row).map(p => p.note).join(' ').toLowerCase();   // version 14: a photo's note finds its entry
+    if (q) items = items.filter(it => it.text.toLowerCase().indexOf(q) >= 0 || (qAccts.length && it.ac.some(x => qAccts.indexOf(x[0]) >= 0)) || phNotes(it).indexOf(q) >= 0);
     if (acct) items = items.filter(it => !!acSide(it, acct));
     if (f.type === 'spend') items = items.filter(it => it.kind === 'exp');
     if (f.type === 'move') items = items.filter(it => it.kind === 'move');
@@ -1426,7 +1513,13 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     // version 9: who it was for (spending only)
     if (f.who === '__none') items = items.filter(it => it.src === 'fb' && isSpend(it.r[3]) && !whomOf(it.r));
     else if (f.who) items = items.filter(it => it.src === 'fb' && isSpend(it.r[3]) && itemKey(whomOf(it.r)) === itemKey(f.who));
-    const srcOrder = { fb: 0, om: 1, inv: 2, conv: 3 };
+    const srcOrder = { fb: 0, om: 1, inv: 2, conv: 3, photo: 4 };
+    const nEntries = items.length;
+    // version 14: one account: its photos that are not for one entry are listed on their date
+    if (acct && phOn() && f.type === 'all' && !f.cat && !f.who) {
+      phOfAcct(acct).filter(p => !p.m && isNum(p.eday) && (allTime || (p.eday >= B.start && p.eday < B.end)) && (!q || String(p.note).toLowerCase().indexOf(q) >= 0))
+        .forEach(p => items.push({ src: 'photo', row: 0, day: p.eday, p: p, ac: [], text: p.note }));
+    }
     items.sort((a, b) => (isNum(b.day) ? b.day : -1) - (isNum(a.day) ? a.day : -1) || srcOrder[a.src] - srcOrder[b.src] || b.row - a.row);
     const rows = items.filter(it => it.src === 'fb').map(it => it.r);
     let spent = 0, inn = 0, mv = 0, pIn = 0, pOut = 0, aIn = 0, aOut = 0, nPeople = 0;
@@ -1458,7 +1551,11 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
       head = '<div class="acct-head">' + picHtml('account', acct) + '<div class="t"><b>' + esc(shortAcct(acct)) + '</b><small>' +
         (ad && isNum(ad.appDay) ? 'You checked it on ' + esc(fmtDay(ad.appDay, true)) + (isNum(ad.app) ? ': ' + esc(fa(ad.app)) : '') : 'Balance not checked yet') +
         '</small></div><div style="text-align:right">' + (ad && isNum(ad.balance) ? '<div class="bal">' + esc(fa(ad.balance)) + '</div><small class="muted">balance now</small>' : '') +
-        (ad ? '<br><button class="linkbtn" data-act="bal" data-kind="' + (usdA ? 'usd' : 'taka') + '" data-name="' + esc(acct) + '">Check ›</button>' : '') + '</div></div>';
+        (ad ? '<br><button class="linkbtn" data-act="bal" data-kind="' + (usdA ? 'usd' : 'taka') + '" data-name="' + esc(acct) + '">Check ›</button>' : '') + '</div></div>' +
+        // version 14: photos of this account, and its statement as a PDF
+        '<div class="btnrow acct-acts">' + (phOn() ? '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-add" data-acct="' + esc(acct) + '">📷 Add photo</button>' : '') +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-pdf" data-kind="acct" data-name="' + esc(acct) + '">📄 PDF statement</button>' +
+          (phOfAcct(acct).length ? '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-all" data-scope="' + esc('acct:' + acct) + '">' + phOfAcct(acct).length + ' photo' + (phOfAcct(acct).length === 1 ? '' : 's') + '</button>' : '') + '</div>';
       if (ad && isNum(ad.appDay) && isNum(ad.app) && !f.cat && !f.who && f.type === 'all' && (allTime || (ad.appDay >= B.start && ad.appDay < B.end))) {
         mark = { day: ad.appDay, atEnd: allTime || ad.appDay >= B.start, html: '<div class="chkmark">✔ ' + esc(fmtDay(ad.appDay, true)) + ': you checked the balance, ' + esc(fa(ad.app)) + '. The entries above came after.</div>' };
       }
@@ -1485,7 +1582,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
           '<select id="ent-who" aria-label="For whom"><option value="">For anyone</option>' + whoOpts.map(n => '<option value="' + esc(n) + '"' + (f.who && itemKey(n) === itemKey(f.who) ? ' selected' : '') + '>For ' + esc(whoLabel(n)) + '</option>').join('') +
             '<option value="__none"' + (f.who === '__none' ? ' selected' : '') + '>For: not set</option></select>' +
         '</div>' + head +
-        '<div class="summary-line"><span class="pill p-grey">' + items.length + ' entries</span>' +
+        '<div class="summary-line"><span class="pill p-grey">' + nEntries + ' entries</span>' +
           (acct ? (aIn ? '<span class="pill p-green">in ' + (usdA ? usd(aIn) : money(aIn, 0)) + '</span>' : '') + (aOut ? '<span class="pill p-pom">out ' + (usdA ? usd(aOut) : money(aOut, 0)) + '</span>' : '')
             : (spent ? '<span class="pill p-pom">spent ' + money(spent, 0) + '</span>' : '') + (inn ? '<span class="pill p-green">money in ' + money(inn, 0) + '</span>' : '') + (mv ? '<span class="pill p-sky">moved ' + money(mv, 0) + '</span>' : '') +
               (nPeople ? '<span class="pill p-plum">people: in ' + money(pIn, 0) + ' · out ' + money(pOut, 0) + '</span>' : '')) +
@@ -1849,6 +1946,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
         const gone = goneLines(p.name).length;   // version 11
         if (gone) sub.push('<span class="pill p-pom">' + gone + ' bill line' + (gone === 1 ? '' : 's') + ' to check</span>');
         if (noteOf(p.name)) { const ns = noteState(p.name), k = ns ? ns.changed.length + ns.removed.length : 0; sub.push('<span class="pill ' + (k ? 'p-marigold' : 'msgpill') + '">✉️ your message' + (k ? ': ' + k + ' to check' : '') + '</span>'); }   // version 10
+        if (phOn()) { const n = phOfPerson(p.name).length; if (n) sub.push(phPill(n)); }   // version 14
         return '<button class="row" data-go="person" data-arg="' + esc(p.name) + '">' + picHtml('person', p.name) + '' +
           '<span class="t"><b>' + esc(p.name) + '</b><small>' + sub.map(s => '<span>' + s + '</span>').join('') + '</small></span>' +
           '<span class="a ' + h.cls + '">' + h.html + '<small>' + h.lbl + '</small></span></button>';
@@ -1906,7 +2004,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     const title = (onBill ? x.b[6] : r[6]) || (isIn ? 'Money in' : 'Money out');
     // the amount is its own button, to change it at once; an entry that is not on their bill has no amount here
     return '<div class="row prow"><button class="rowmain" data-act="' + (x.kind === 'om' ? 'om-edit' : 'pfp-edit') + '" data-row="' + r[0] + '"><span class="ic sm" style="background:' + (isIn ? 'var(--green-soft)' : 'var(--pom-soft)') + '">' + (isIn ? '↓' : '↑') + '</span>' +
-      '<span class="t"><b>' + esc(title) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span></button>' +
+      '<span class="t"><b>' + esc(title) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span></button>' + phMark(x.kind === 'om' ? 'om' : 'pfp', r[0]) +
       '<button type="button" class="amtbtn a ' + (onBill ? (isIn ? 'in' : 'out') : 'mv') + '" data-act="amt-edit" data-kind="' + x.kind + '" data-row="' + r[0] + '" aria-label="Change the amount">' +
         (onBill ? (isIn ? '+' : '−') + fmtCur(show.cur, show.v) + '<small>✎ amount</small>' : '—<small>✎ open</small>') + '</button></div>';
   }
@@ -1925,7 +2023,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
           (me || fam ? '' : '<button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in">+ Money in</button><button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="out">− Money out</button>' +
             (mine.length ? '<button class="btn btn-ghost btn-sm" data-act="person-rename" data-name="' + esc(name) + '">Rename</button>' : '')) + '</div>' +
         (me || fam ? '' : '<div class="hint" style="margin-top:10px">Money you keep for ' + esc(name) + ', or pay from their money, goes in + Money in / − Money out. Then their balance and statement show here too.</div>') +
-      '</section></div>' + whoSpendHtml(name) + '</div>';
+      '</section>' + (phOn() ? '<section class="panel">' + phBlockHtml('person', me ? meName() : fam ? FAMILY : name) + '</section>' : '') + '</div>' + whoSpendHtml(name) + '</div>';   // version 14: photos
   }
   VIEWS.person = function () {
     const name = S.arg;
@@ -1971,7 +2069,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
         '<div style="margin-top:12px">' + datesRow('p-from', 'p-to', S.personFrom, S.personTo) + '</div>' +
         '<div class="btnrow" style="margin-top:6px"><button class="btn btn-primary btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in">+ Money in</button><button class="btn btn-danger btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="out">− Money out</button>' +
           '<button class="btn btn-ghost btn-sm" data-act="pfp-add" data-person="' + esc(name) + '">+ Line only on the bill</button><button class="btn btn-ghost btn-sm" data-act="add" data-type="exp" data-who="' + esc(name) + '">+ Expense for them</button><button class="btn btn-ghost btn-sm" data-act="person-rename" data-name="' + esc(name) + '">Rename</button></div>' +
-      '</section>' + (spentOn ? whoSpendHtml(name) : '') +
+      '</section>' + (phOn() ? '<section class="panel">' + phBlockHtml('person', name) + '</section>' : '') + (spentOn ? whoSpendHtml(name) : '') +   // version 14: photos
       sendPanelHtml(name, st, text, ranged) + '</div>' +
       '<section class="panel"><h2>Every entry<span class="grow"></span><span class="pill p-grey">' + rows.length + '</span></h2>' +
         '<div class="hint" style="margin:-4px 0 8px">Amounts here are what their bill says, and the balance uses them. Tap an amount to change it. Tap the entry to see everything, including the amount that moved in your account.</div><div class="rows">' +
@@ -2024,7 +2122,8 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
       // version 10: each line's key (for your message): its link to your entry, or for a line only on the bill its content
       let key = r[12] ? String(r[12]) : 'h' + hashOf([d, a.cur, a.dir, a.v, r[6] || '', r[5] || ''].join('|')).toString(36);
       keyN[key] = (keyN[key] || 0) + 1; if (keyN[key] > 1) key += '~' + keyN[key];
-      out.push({ day: d, dir: a.dir, cur: a.cur, v: a.v, note: r[6] || '', via: showVia && r[5] ? viaLabel(r[5]) : '', key: key, pending: !!r[14] || String(r[12] || '').charAt(0) === 'P' });
+      out.push({ day: d, dir: a.dir, cur: a.cur, v: a.v, note: r[6] || '', via: showVia && r[5] ? viaLabel(r[5]) : '', key: key, pending: !!r[14] || String(r[12] || '').charAt(0) === 'P',
+        row: r[0], link: r[12] || '' });   // version 14: for the photos of each line
     });
     const close = { BDT: open.BDT + tot.BDT.inn - tot.BDT.out, USD: open.USD + tot.USD.inn - tot.USD.out };
     if (!seen.BDT && !seen.USD) seen.BDT = true;
@@ -2375,7 +2474,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
       const g = a.gap, gapPill = isNum(g) && Math.abs(g) >= 1 ? '<span class="pill ' + (Math.abs(g) >= Math.max(1000, Math.abs(a.balance || 0) * 0.05) ? 'p-pom' : 'p-grey') + '">app ' + (g > 0 ? '+' : '−') + (cur === 'usd' ? usd(Math.abs(g)) : money(Math.abs(g), 0)) + ' vs entries</span>' : '';
       const neg = isNum(a.balance) && a.balance < -0.005 ? '<span class="pill p-pom">below zero</span>' : '';
       return '<button class="row" data-act="bal" data-kind="' + cur + '" data-name="' + esc(a.name) + '">' + picHtml('account', a.name) + '' +
-        '<span class="t"><b>' + esc(shortAcct(a.name)) + '</b><small>' + pill + usePill + gapPill + neg + '</small></span><span class="a">' + (cur === 'usd' ? usd(a.balance) : money(a.balance, 2)) + '</span></button>';
+        '<span class="t"><b>' + esc(shortAcct(a.name)) + '</b><small>' + pill + usePill + gapPill + neg + phPill(phOfAcct(a.name).length) + '</small></span><span class="a">' + (cur === 'usd' ? usd(a.balance) : money(a.balance, 2)) + '</span></button>';
     };
     const fds = (D.fds || []).filter(f => !f.empty);
     const m = D.mtdr || {}, d = D.dps;
@@ -2982,6 +3081,7 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     $('sheet-wrap').classList.add('on');
     document.body.style.overflow = 'hidden';
     if (mount) mount($('sheet-body'));
+    phBlocks(); phHydrate();   // version 14
   }
   function closeSheet() {
     $('sheet-wrap').classList.remove('on'); $('sheet-body').innerHTML = ''; document.body.style.overflow = '';
@@ -3564,7 +3664,8 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
           : '<span>Money in since then</span><b>' + fmtA(a.inSince) + '</b><span>Money out since then</span><b>' + fmtA(a.outSince) + '</b>')) + '</div>' +
       (isNum(a.gap) && Math.abs(a.gap) >= 1 ? '<div class="note warn">When you checked on ' + esc(fmtDay(a.appDay, true)) + ', the app showed ' + (a.gap > 0 ? fmtA(a.gap) + ' more' : fmtA(-a.gap) + ' less') + ' than your entries. Something may not be logged, or a number was typed wrong.</div>' : '') +
       (a.note ? '<div class="note">' + esc(a.note) + '</div>' : '') +
-      (allAccts().indexOf(a.name) >= 0 ? '<button type="button" class="btn btn-ghost btn-sm" data-act="acct-entries" data-name="' + esc(a.name) + '" style="margin:-4px 0 14px">See every entry in and out of ' + esc(shortAcct(a.name)) + ' ›</button>' : '') +
+      (allAccts().indexOf(a.name) >= 0 ? '<div class="btnrow" style="margin:-4px 0 14px"><button type="button" class="btn btn-ghost btn-sm" data-act="acct-entries" data-name="' + esc(a.name) + '">See every entry in and out of ' + esc(shortAcct(a.name)) + ' ›</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-pdf" data-kind="acct" data-name="' + esc(a.name) + '">📄 PDF statement</button></div>' + phBlockHtml('acct', a.name) : '') +   // version 14
       '<label class="fld"><span>' + (isTotal ? 'New total (' + cur + ')' : 'Balance your ' + (kind === 'usd' ? 'platform' : 'bank or app') + ' shows now (' + cur + ')') + '</span><input type="text" inputmode="decimal" id="ba-amt" value="' + esc(isNum(a.app) && a.appDay === TODAY ? a.app : '') + '"><span class="hint">' + (isTotal ? 'This total is typed by you.' : v6 ? 'Entries already logged for that day are taken as included. Anything you add after you save, even later the same day, moves the balance.' : 'Entries dated after the date below are added to it. Earlier ones are already included in what your app shows.') + '</span></label>' +
       (isTotal ? '' : '<div class="gapline" id="ba-gap"></div>') +
       (isTotal ? '' : dateField('ba-date', D.today, 'Date you checked')) +
@@ -4635,12 +4736,953 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
   }
 
   /* =================== actions (event delegation) =================== */
+  /* =================== version 14: photos and screenshots of your transactions =================== */
+  // A photo belongs to an entry (an expense, a move, money in, a People entry, a bill line, a company payment, dollars to
+  // taka), or only to an account or a person. The photo itself is kept in your Drive ("My Money photos"), a small copy and
+  // its details in the hidden Photos tab of your sheet. This phone keeps the ones it has shown, so they open at once.
+  // A photo finds its entry again from the entry's details (date, item or person, amount, account, row): it stays with the
+  // entry when rows move, and when one of those details is changed later. Change two and it stays with the account or
+  // person, on its date.
+  const phOn = () => !!(D && D.v14);
+  let PHX = null;
+  const PH_THUMB = new Map(), PH_FULL = new Map(), PH_FAIL = new Set(), PH_WANT = new Set(), PH_LOADING = new Set(), PH_PAINT = new Set();
+  const PH_SRC = { fb: 'rows', om: 'om', pfp: 'pfp', inv: 'invoices', conv: 'convs' };
+  const phRowsOf = s => (D && D[PH_SRC[s]]) || [];
+  /** What a photo keeps of its entry, to find it again. */
+  function linkOf(s, r) {
+    if (s === 'fb') return { s: s, r: r[0], d: r[1], i: r[2], a: r[6], c: r[7] };
+    if (s === 'om') { const a = amtOf(r, UI.om); return { s: s, r: r[0], d: r[1], p: r[2], a: a.v, c: r[5], t: a.cur, l: r[10] && String(r[10]).charAt(0) !== 'P' ? r[10] : '' }; }
+    if (s === 'pfp') { const a = amtOf(r, UI.pfp); return { s: s, r: r[0], d: r[1], p: r[2], a: a.v, t: a.cur, l: r[12] && String(r[12]).charAt(0) !== 'P' ? r[12] : '' }; }
+    if (s === 'inv') return { s: s, r: r[0], n: r[1], m: r[2], a: isNum(r[11]) && r[11] > 0 ? r[11] : r[6], c: r[8] };
+    return { s: s, r: r[0], d: r[1], c: r[2], a: r[3] };   // dollars to taka
+  }
+  // points needed to say "this is the entry": row 1, date / item / person / company / month / amount 3 each, account 2
+  const PH_NEED = { fb: 8, om: 8, pfp: 7, inv: 7, conv: 6 };
+  function phMatch(L) {
+    if (!L || !PH_SRC[L.s]) return null;
+    const list = phRowsOf(L.s);
+    if (L.l) { const at = L.s === 'om' ? 10 : 12, hit = list.find(r => r[at] === L.l); if (hit) return hit; }   // the link to its bill line never changes
+    let best = null, bs = 0;
+    list.forEach(r => {
+      if (!(r[0] < 9e8)) return;   // still waiting to be saved
+      const k = linkOf(L.s, r);
+      let sc = k.r === L.r ? 1 : 0;
+      if (L.d !== undefined && k.d === L.d) sc += 3;
+      if (L.i !== undefined && itemKey(k.i) === itemKey(L.i)) sc += 3;
+      if (L.p !== undefined && k.p === L.p) sc += 3;
+      if (L.n !== undefined && k.n === L.n) sc += 3;
+      if (L.m !== undefined && String(k.m) === String(L.m)) sc += 3;
+      if (L.a !== undefined && isNum(k.a) && Math.abs(k.a - L.a) < 0.005) sc += 3;
+      if (L.c !== undefined && k.c === L.c) sc += 2;
+      if (sc > bs) { bs = sc; best = r; }
+    });
+    return bs >= PH_NEED[L.s] ? best : null;
+  }
+  /** Every photo with the entry it belongs to: {list (newest first), by: 'fb:row' → photos, of: id → photo}. Made again after each change. */
+  function phIndex() {
+    if (PHX) return PHX;
+    const list = ((D && D.photos) || []).map(a => ({ id: a[0], day: a[1], acct: a[2] || '', person: a[3] || '', note: a[4] || '', link: a[5] || null, w: a[6] || 0, h: a[7] || 0, m: null, eday: a[1] }));
+    list.forEach(p => {
+      const r = p.link ? phMatch(p.link) : null;
+      if (!r) return;
+      p.m = { s: p.link.s, r: r };
+      const d = p.link.s === 'inv' ? r[9] : r[1];
+      if (isNum(d)) p.eday = d;
+    });
+    list.sort((a, b) => (isNum(b.eday) ? b.eday : 0) - (isNum(a.eday) ? a.eday : 0) || String(b.id).localeCompare(String(a.id)));
+    const by = new Map();
+    list.forEach(p => { if (!p.m) return; const k = p.m.s + ':' + p.m.r[0]; if (!by.has(k)) by.set(k, []); by.get(k).push(p); });
+    PHX = { list: list, by: by, of: new Map(list.map(p => [p.id, p])) };
+    return PHX;
+  }
+  const phFor = (s, row) => phOn() ? (phIndex().by.get(s + ':' + row) || []) : [];
+  function phInAcct(p, acct) {
+    if (!p.m) return !!acct && p.acct === acct;
+    const r = p.m.r;
+    if (p.m.s === 'fb') return r[7] === acct || (r[3] === TRANSFER && (r[8] || 'Cash') === acct);
+    if (p.m.s === 'om') return r[5] === acct;
+    if (p.m.s === 'inv') return r[8] === acct;
+    if (p.m.s === 'conv') return r[2] === acct || r[5] === acct;
+    return false;   // a bill line never moves an account
+  }
+  function phInPerson(p, name) {
+    if (!p.m) return !!name && p.person === name;
+    const r = p.m.r;
+    if (p.m.s === 'om' || p.m.s === 'pfp') return r[2] === name;
+    if (p.m.s === 'fb') return isSpend(r[3]) && !!whomOf(r) && itemKey(whomOf(r)) === itemKey(name);
+    return false;
+  }
+  const phOfAcct = acct => phOn() ? phIndex().list.filter(p => phInAcct(p, acct)) : [];
+  const phOfPerson = name => phOn() ? phIndex().list.filter(p => phInPerson(p, name)) : [];
+  function phScopeList(scope) {
+    const i = String(scope || '').indexOf(':'), kind = scope.slice(0, i), v = scope.slice(i + 1);
+    if (kind === 'acct') return phOfAcct(v);
+    if (kind === 'person') return phOfPerson(v);
+    if (kind === 'entry') { const j = v.indexOf(':'); return phFor(v.slice(0, j), +v.slice(j + 1)); }
+    return phOn() ? phIndex().list : [];
+  }
+
+  /** An entry in words: {title, sub, v, dir: in | out, cur, day, acct}. acct: seen from that account (a move is in or out of it). */
+  function entryInfo(s, r, acct) {
+    if (s === 'fb') {
+      const kind = r[3] === INCOME ? 'in' : r[3] === TRANSFER ? 'move' : 'exp', who = isSpend(r[3]) ? whomOf(r) : '';
+      const what = kind === 'move' ? shortAcct(r[7]) + ' → ' + shortAcct(r[8] || 'Cash') : kind === 'in' ? 'Money in' + (r[7] ? ' to ' + shortAcct(r[7]) : '') : [r[3], who ? 'for ' + whoLabel(who) : ''].filter(Boolean).join(' · ');
+      const dir = kind === 'in' ? 'in' : kind === 'move' && acct ? (fbInto(r, acct) ? 'in' : 'out') : 'out';
+      return { title: r[2], sub: [what, r[9]].filter(Boolean).join(' · '), v: r[6], dir: dir, cur: 'BDT', day: r[1], acct: kind === 'move' && acct ? acct : r[7] };
+    }
+    if (s === 'om') {
+      const a = amtOf(r, UI.om);
+      return { title: r[2], sub: [(a.dir === 'in' ? 'Money in' : 'Money out') + ' (People)', r[6], isNum(r[9]) ? 'your fee ' + fmtCur(a.cur, r[9]) : ''].filter(Boolean).join(' · '), v: a.v, dir: a.dir, cur: a.cur, day: r[1], acct: r[5] };
+    }
+    if (s === 'pfp') {
+      const a = amtOf(r, UI.pfp);
+      return { title: r[6] || (a.dir === 'in' ? 'Money in' : 'Money out'), sub: 'only on ' + r[2] + '’s bill' + (r[5] ? ' · ' + viaLabel(r[5]) : ''), v: a.v, dir: a.dir, cur: a.cur, day: r[1], acct: '' };
+    }
+    if (s === 'inv') {
+      const amt = isNum(r[11]) && r[11] > 0 ? r[11] : r[6];
+      return { title: 'Payment from ' + r[1], sub: [r[2], r[10]].filter(Boolean).join(' · '), v: amt, dir: 'in', cur: isUsdAcct(r[8]) ? 'USD' : 'BDT', day: r[9], acct: r[8] };
+    }
+    const into = !!acct && acct === r[5] && acct !== r[2];
+    return { title: 'Dollars to taka', sub: shortAcct(r[2] || '?') + ' → ' + shortAcct(r[5] || '?') + (isNum(r[6]) ? ' · ৳' + r[6] + ' a dollar' : '') + (r[7] ? ' · ' + r[7] : ''),
+      v: into ? r[4] : r[3], dir: into ? 'in' : 'out', cur: into ? 'BDT' : 'USD', day: r[1], acct: into ? r[5] : r[2] };
+  }
+  const phAmt = e => isNum(e.v) ? (e.dir === 'in' ? '+' : '−') + fmtCur(e.cur, e.v) : '';
+  /** The two lines under a photo: what it is for. */
+  function phCaption(p) {
+    if (p.m) {
+      const e = entryInfo(p.m.s, p.m.r);
+      return { title: e.title, sub: [isNum(e.day) ? fmtDay(e.day, true) : 'no date', phAmt(e), e.acct ? shortAcct(e.acct) : p.m.s === 'pfp' ? p.m.r[2] + '’s bill' : ''].filter(Boolean).join(' · ') };
+    }
+    return { title: p.note || 'Photo', sub: [isNum(p.day) ? fmtDay(p.day, true) : '', p.acct ? shortAcct(p.acct) : '', p.person, 'not for one entry'].filter(Boolean).join(' · ') };
+  }
+
+  /* ---- the small copies: from this phone, or from your sheet (40 at a time) ---- */
+  const phImg = p => '<img data-ph="' + esc(p.id) + '" alt=""' + (PH_THUMB.has(p.id) ? ' src="' + esc(PH_THUMB.get(p.id)) + '"' : '') + '>';
+  let PH_T = null, PH_BUSY = false, PH_C;
+  async function phCache() { if (PH_C === undefined) { try { PH_C = window.caches ? await caches.open('mmb-photos') : null; } catch (e) { PH_C = null; } } return PH_C; }
+  const phKey = (id, k) => './__photo/' + encodeURIComponent(id) + '/' + k;
+  async function phCacheText(id) { try { const c = await phCache(); const r = c ? await c.match(phKey(id, 's')) : null; return r ? await r.text() : ''; } catch (e) { return ''; } }
+  async function phCacheTextPut(id, t) { try { const c = await phCache(); if (c) await c.put(phKey(id, 's'), new Response(t)); } catch (e) { /* kept while the app is open */ } }
+  async function phCacheBlob(id) { try { const c = await phCache(); const r = c ? await c.match(phKey(id, 'f')) : null; return r ? await r.blob() : null; } catch (e) { return null; } }
+  async function phCacheBlobPut(id, b) { try { const c = await phCache(); if (c) await c.put(phKey(id, 'f'), new Response(b, { headers: { 'Content-Type': b.type || 'image/jpeg' } })); } catch (e) { /* kept while the app is open */ } }
+  async function phCacheDrop(id) { try { const c = await phCache(); if (c) { await c.delete(phKey(id, 's')); await c.delete(phKey(id, 'f')); } } catch (e) { /* ignore */ } }
+  function dataBlob(u) {
+    const i = u.indexOf(','), type = u.slice(5, i).split(';')[0] || 'image/jpeg', bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+    return new Blob([a], { type: type });
+  }
+  function phPaintThumb(id) {
+    const u = PH_THUMB.get(id); if (!u) return;
+    document.querySelectorAll('img[data-ph]').forEach(im => { if (im.dataset.ph === id && !im.getAttribute('src')) im.src = u; });
+  }
+  /** Fills in every small picture on the screen that has none yet. */
+  function phHydrate() {
+    if (!phOn()) return;
+    document.querySelectorAll('img[data-ph]').forEach(im => {
+      if (im.getAttribute('src')) return;
+      const id = im.dataset.ph;
+      if (PH_THUMB.has(id)) im.src = PH_THUMB.get(id); else if (!PH_FAIL.has(id) && !PH_LOADING.has(id)) PH_WANT.add(id);
+    });
+    if (PH_WANT.size && !PH_BUSY) { clearTimeout(PH_T); PH_T = setTimeout(phLoadThumbs, 20); }
+  }
+  async function phLoadThumbs() {
+    if (PH_BUSY) return;
+    PH_BUSY = true;
+    try {
+      const ids = Array.from(PH_WANT); PH_WANT.clear();
+      ids.forEach(id => PH_LOADING.add(id));
+      const need = [];
+      for (const id of ids) { const u = await phCacheText(id); if (u) { PH_THUMB.set(id, u); phPaintThumb(id); } else need.push(id); }
+      for (let i = 0; i < need.length; i += 40) {
+        const part = need.slice(i, i + 40);
+        let r;
+        try { r = await call('photoThumbs', { ids: part }); } catch (e) { break; }   // no internet: they come next time
+        const items = (r && r.items) || {};
+        part.forEach(id => { if (items[id]) { PH_THUMB.set(id, items[id]); phPaintThumb(id); phCacheTextPut(id, items[id]); } else PH_FAIL.add(id); });
+      }
+    } finally { PH_BUSY = false; PH_LOADING.clear(); }
+    if (PH_WANT.size) phLoadThumbs();
+  }
+  /** The photo itself (as a link on this phone), from this phone or from your Drive. */
+  async function phFullUrl(id) {
+    if (PH_FULL.has(id)) return PH_FULL.get(id);
+    let b = await phCacheBlob(id);
+    if (!b) {
+      const r = await call('photoGet', { ids: [id] });
+      const u = r && r.items && r.items[id];
+      if (!u) throw new Error('This photo is no longer in your Drive folder "My Money photos".');
+      b = dataBlob(u); phCacheBlobPut(id, b);
+    }
+    const url = URL.createObjectURL(b); PH_FULL.set(id, url);
+    return url;
+  }
+  /** Many photos at once (for a PDF): Map id → link. onStep(done, total). */
+  async function phFullMany(ids, onStep) {
+    const out = new Map(), need = [];
+    for (const id of ids) {
+      if (PH_FULL.has(id)) { out.set(id, PH_FULL.get(id)); continue; }
+      const b = await phCacheBlob(id);
+      if (b) { const u = URL.createObjectURL(b); PH_FULL.set(id, u); out.set(id, u); } else need.push(id);
+    }
+    let done = ids.length - need.length, q = need.slice();
+    if (onStep) onStep(done, ids.length);
+    while (q.length) {
+      const part = q.slice(0, 4); q = q.slice(4);
+      const r = await call('photoGet', { ids: part });
+      const items = (r && r.items) || {}, got = Object.keys(items);
+      got.forEach(id => { const b = dataBlob(items[id]); phCacheBlobPut(id, b); const u = URL.createObjectURL(b); PH_FULL.set(id, u); out.set(id, u); });
+      if (r && r.more && r.more.length) q = r.more.concat(q);
+      done += got.length + ((r && r.missing) || []).length;
+      if (onStep) onStep(Math.min(done, ids.length), ids.length);
+      if (!got.length && !((r && r.missing) || []).length) break;
+    }
+    return out;
+  }
+
+  /* ---- adding photos ---- */
+  /** A photo or screenshot made ready on this phone: at most 2000 dots on its long side, and a small copy for the lists. */
+  async function phPrepare(file) {
+    const img = await loadImage(file);
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    const k = Math.min(1, 2000 / Math.max(w0, h0), Math.sqrt(2600000 / (w0 * h0)));
+    const W = Math.max(1, Math.round(w0 * k)), H = Math.max(1, Math.round(h0 * k));
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    g.imageSmoothingEnabled = true; try { g.imageSmoothingQuality = 'high'; } catch (e) { /* older phones */ }
+    g.drawImage(img, 0, 0, W, H);
+    let q = 0.86, data = c.toDataURL('image/jpeg', q);
+    while (data.length > 3000000 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+    const tk = Math.min(1, 220 / Math.min(W, H), 400 / Math.max(W, H)), tw = Math.max(1, Math.round(W * tk)), th = Math.max(1, Math.round(H * tk));
+    const t = document.createElement('canvas'); t.width = tw; t.height = th;
+    const tg = t.getContext('2d');
+    tg.fillStyle = '#ffffff'; tg.fillRect(0, 0, tw, th); try { tg.imageSmoothingQuality = 'high'; } catch (e) { /* older phones */ }
+    tg.drawImage(c, 0, 0, tw, th);
+    let tq = 0.74, thumb = t.toDataURL('image/jpeg', tq);
+    while (thumb.length > 32000 && tq > 0.3) { tq -= 0.1; thumb = t.toDataURL('image/jpeg', tq); }
+    c.width = c.height = 0;
+    return { data: data, thumb: thumb, w: W, h: H };
+  }
+  /** Sends one photo with its details {date, acct, person, note, link}. Shown at once on this phone. */
+  async function phSend(prep, meta) {
+    const p = { uid: prep.uid || (prep.uid = uid()), data: prep.data, thumb: prep.thumb, w: prep.w, h: prep.h, date: meta.date || D.today,
+      acct: meta.acct || '', person: meta.person || '', note: meta.note || '', link: meta.link || null };
+    const r = await call('photoAdd', p);
+    if (!r || !r.id) return null;
+    PH_THUMB.set(r.id, prep.thumb); phCacheTextPut(r.id, prep.thumb); phCacheBlobPut(r.id, dataBlob(prep.data));
+    if (!(D.photos || []).some(x => x[0] === r.id)) (D.photos || (D.photos = [])).push([r.id, isNum(r.day) ? r.day : isoToS(p.date), p.acct, p.person, p.note, p.link, p.w, p.h, TODAY]);
+    PHX = null;
+    return r;
+  }
+  /** The account and person an entry's photo is kept with, and its date. */
+  function phMetaOf(s, r, ctxAcct) {
+    const e = entryInfo(s, r, ctxAcct), w = s === 'fb' && isSpend(r[3]) ? whomOf(r) : '';
+    const day = s === 'inv' ? r[9] : r[1];
+    return { link: linkOf(s, r), acct: ctxAcct || (s === 'pfp' ? '' : e.acct || ''), person: s === 'om' || s === 'pfp' ? r[2] : (w && !isMe(w) && !isFam(w) ? w : ''),
+      date: isNum(day) ? sToIso(day) : D.today };
+  }
+  let PH_INPUT = null;
+  /** Opens the phone's picker (camera, gallery or files). Up to 10 at once. */
+  function phPick(onFiles) {
+    if (!PH_INPUT) { PH_INPUT = document.createElement('input'); PH_INPUT.type = 'file'; PH_INPUT.accept = 'image/*'; PH_INPUT.multiple = true; PH_INPUT.hidden = true; document.body.appendChild(PH_INPUT); }
+    PH_INPUT.value = '';
+    PH_INPUT.onchange = () => { const fs = Array.from(PH_INPUT.files || []); PH_INPUT.value = ''; if (fs.length) onFiles(fs.slice(0, 10)); };
+    PH_INPUT.click();
+  }
+  function phCanAdd() {
+    if (!phOn()) { toast('Photos need the new Code.gs (version 14) in Apps Script first.', true); return false; }
+    if (!navigator.onLine) { toast('Photos need internet. Try again when you are online.', true); return false; }
+    return true;
+  }
+  /** After a photo was added, changed or deleted: every list and strip on the screen shows it. */
+  function phChanged() {
+    PHX = null;
+    PH_PAINT.forEach(f => f());
+    if (!sheetOpen()) render(); else { phBlocks(); phHydrate(); }
+  }
+
+  /** The photo strip at the top of an entry's form: its photos, and + Add photo (saved for this entry at once). */
+  function phStrip(s, r) {
+    if (!phOn() || !r || !(r[0] < 9e8) || !sheetOpen() || $('ph-strip')) return;
+    const body = $('sheet-body');
+    const box = document.createElement('div'); box.className = 'phstrip'; box.id = 'ph-strip';
+    body.insertBefore(box, body.firstChild);
+    const meta = phMetaOf(s, r);
+    let busy = 0;
+    const paint = () => {
+      const ps = phFor(s, r[0]);
+      box.innerHTML = '<div class="phs-h"><span class="phs-ic">📷</span><span class="t"><b>' + (ps.length ? ps.length + ' photo' + (ps.length === 1 ? '' : 's') + ' of this entry' : 'Photo of this entry') + '</b><small>' +
+        (ps.length ? 'Tap one to see it full size' : 'A bank, bKash or PayPal screenshot, a receipt…') + '</small></span><button type="button" class="btn btn-ghost btn-sm" data-pa="add">+ Add photo</button></div>' +
+        (ps.length || busy ? '<div class="phs-list">' + ps.map(p => '<button type="button" class="phth" data-pv="' + esc(p.id) + '" aria-label="See the photo">' + phImg(p) + '</button>').join('') +
+          Array.from({ length: busy }, () => '<span class="phth busy" aria-label="Saving"></span>').join('') + '</div>' : '');
+      phHydrate();
+    };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-pa],[data-pv]'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      if (b.dataset.pv) return phView(phFor(s, r[0]), b.dataset.pv, 'entry:' + s + ':' + r[0]);
+      if (!phCanAdd()) return;
+      phPick(async files => {
+        busy = files.length; paint();
+        let ok = 0;
+        for (const f of files) {
+          try { const prep = await phPrepare(f); if (await phSend(prep, meta)) ok++; }
+          catch (err) { toast(isNetErr(err) ? 'No internet right now. The photo was not saved.' : errMsg(err), true); }
+          busy--; if (box.isConnected) paint();
+        }
+        if (ok) { toast(ok === 1 ? 'Photo saved with this entry' : ok + ' photos saved with this entry'); cacheSave(); phChanged(); refresh(true); }
+      });
+    });
+    const painter = () => { if (!box.isConnected) { PH_PAINT.delete(painter); return; } paint(); };
+    PH_PAINT.add(painter);
+    paint();
+  }
+  /** Opens an entry's form (with its photo strip). */
+  function phOpenEntry(s, r) {
+    if (!r) return;
+    if (s === 'fb') { if (editable(r)) entryForm({ row: r[0] }); else viewOnlyEntry(r); }
+    else if (s === 'om') omForm({ row: r[0] });
+    else if (s === 'pfp') pfpForm({ row: r[0] });
+    else if (s === 'inv') invoiceForm(r[0]);
+    else convForm(r[0]);
+    phStrip(s, r);
+  }
+
+  /** The small photo on a row of a list (tap: see it). */
+  function phMark(s, row) {
+    const ps = phFor(s, row); if (!ps.length) return '';
+    return '<span class="phm" data-act="ph-entry" data-s="' + s + '" data-row="' + row + '" role="button" aria-label="' + ps.length + ' photo' + (ps.length === 1 ? '' : 's') + ': tap to see">' +
+      phImg(ps[0]) + (ps.length > 1 ? '<b>' + ps.length + '</b>' : '') + '</span>';
+  }
+  const phCell = (p, scope) => '<button type="button" class="phcell" data-act="ph-open" data-id="' + esc(p.id) + '" data-scope="' + esc(scope || '') + '"><span class="im">' + phImg(p) + '</span><small>' +
+    esc(isNum(p.eday) ? fmtDay(p.eday) : 'no date') + (p.note ? ' · ' + esc(p.note) : p.m ? ' · ' + esc(entryInfo(p.m.s, p.m.r).title) : '') + '</small></button>';
+  /** The photos box of an account (its sheet) or a person (their page). Painted where it is put, and again after changes. */
+  const phBlockHtml = (kind, name) => phOn() ? '<div class="phblock" data-phb="' + kind + '" data-name="' + esc(name) + '"></div>' : '';
+  function phBlocks() {
+    document.querySelectorAll('.phblock[data-phb]').forEach(el => {
+      const kind = el.dataset.phb, name = el.dataset.name, scope = kind + ':' + name, MAX = 8;
+      const ps = kind === 'acct' ? phOfAcct(name) : phOfPerson(name);
+      el.innerHTML = '<div class="phs-h"><span class="phs-ic">📷</span><span class="t"><b>Photos' + (ps.length ? ' · ' + ps.length : '') + '</b><small>' +
+        (ps.length ? 'Screenshots and receipts. Tap one to see it' : 'Add a bank, bKash or PayPal screenshot, a receipt…') + '</small></span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-add" data-' + (kind === 'acct' ? 'acct' : 'person') + '="' + esc(name) + '">+ Add photo</button></div>' +
+        (ps.length ? '<div class="ph-grid">' + ps.slice(0, MAX).map(p => phCell(p, scope)).join('') + '</div>' +
+          (ps.length > MAX ? '<button type="button" class="linkbtn" data-act="ph-all" data-scope="' + esc(scope) + '" style="margin-top:10px">See all ' + ps.length + ' photos ›</button>' : '') : '');
+    });
+  }
+  /** "📷 3" for a list row. */
+  const phPill = n => n ? '<span class="pill p-sky">📷 ' + n + '</span>' : '';
+
+  /* ---- the photo layer: full-size photos, and the box to add or change one (above any open form) ---- */
+  let PV = null, PH_HIST = false, PH_SKIP = 0;
+  function phLayer() {
+    let L = $('ph-layer');
+    if (!L) {
+      L = document.createElement('div'); L.id = 'ph-layer'; L.className = 'ph-layer'; L.hidden = true;
+      L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true');
+      document.body.appendChild(L);
+      L.addEventListener('click', phLayerClick);
+    }
+    return L;
+  }
+  const phLayerOn = () => { const L = $('ph-layer'); return !!L && !L.hidden; };
+  function phLayerShow(cls, html) {
+    const L = phLayer();
+    L.className = 'ph-layer ' + cls; L.innerHTML = html; L.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (!IN_GAS && !PH_HIST) { try { history.pushState(Object.assign({}, history.state || {}, { phl: 1 }), ''); PH_HIST = true; } catch (e) { /* the back button closes the page instead */ } }
+    phHydrate();
+    return L;
+  }
+  function phLayerHide(fromBack) {
+    const L = $('ph-layer'); if (!L || L.hidden) return;
+    L.hidden = true; L.innerHTML = ''; PV = null;
+    if (!sheetOpen()) document.body.style.overflow = '';
+    if (PH_HIST) { PH_HIST = false; if (!fromBack) { PH_SKIP++; try { history.back(); } catch (e) { PH_SKIP--; } } }
+  }
+  function phLayerClick(e) {
+    const L = $('ph-layer'), b = e.target.closest('[data-pl]');
+    if (!b) {
+      if (e.target === L && L.classList.contains('card')) phLayerHide();
+      else if (e.target.id === 'pv-img' && PV) $('pv-stage').classList.toggle('zoom');
+      return;
+    }
+    const a = b.dataset.pl, p = PV && PV.list[PV.i];
+    if (a === 'close') return phLayerHide();
+    if (a === 'prev' || a === 'next') return phViewStep(a === 'prev' ? -1 : 1);
+    if (!p) return;
+    if (a === 'share') return phShareOne(p);
+    if (a === 'edit') return phDetails({ photo: p, scope: PV.scope });
+    if (a === 'del') return phDeleteOne(p, b);
+    if (a === 'entry' && p.m) { const m = p.m; phLayerHide(); return phOpenEntry(m.s, m.r); }
+  }
+  /** See photos full size: swipe or ‹ › for the others, tap the photo to zoom in. */
+  function phView(list, id, scope) {
+    if (!list || !list.length) return;
+    PV = { list: list.slice(), i: Math.max(0, list.findIndex(p => p.id === id)), scope: scope || '' };
+    phLayerShow('view', '<div class="pv"><div class="pv-top"><button type="button" class="pv-btn" data-pl="close" aria-label="Close">✕</button><div class="pv-t" id="pv-t"></div>' +
+      '<button type="button" class="pv-btn" data-pl="share" aria-label="Share or save the photo">' + svg('share') + '</button>' +
+      '<button type="button" class="pv-btn" data-pl="edit" aria-label="Change what it is for">✎</button>' +
+      '<button type="button" class="pv-btn" data-pl="del" aria-label="Delete the photo">🗑</button></div>' +
+      '<div class="pv-stage" id="pv-stage"></div><div class="pv-cap" id="pv-cap"></div>' +
+      '<button type="button" class="pv-nav prev" data-pl="prev" aria-label="Previous photo">‹</button><button type="button" class="pv-nav next" data-pl="next" aria-label="Next photo">›</button></div>');
+    const st = $('pv-stage');
+    let x0 = null;
+    st.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    st.addEventListener('touchend', e => { if (x0 === null || st.classList.contains('zoom')) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) phViewStep(dx < 0 ? 1 : -1); });
+    phViewPaint();
+  }
+  function phViewStep(k) { if (!PV || PV.list.length < 2) return; PV.i = (PV.i + k + PV.list.length) % PV.list.length; phViewPaint(); }
+  function phViewPaint() {
+    if (!PV || !$('pv-t')) return;
+    const p = PV.list[PV.i], n = PV.list.length, cap = phCaption(p), inEntry = PV.scope.indexOf('entry:') === 0;
+    $('pv-t').innerHTML = '<b>' + esc(cap.title) + '</b><small>' + esc(cap.sub) + (n > 1 ? ' · ' + (PV.i + 1) + ' of ' + n : '') + '</small>';
+    const st = $('pv-stage');
+    st.classList.remove('zoom');
+    st.innerHTML = '<img id="pv-img" data-ph="' + esc(p.id) + '" alt="' + esc(p.note || cap.title) + '"' + (PH_THUMB.has(p.id) ? ' src="' + esc(PH_THUMB.get(p.id)) + '"' : '') + '><div class="pv-load" id="pv-load">Loading the photo…</div>';
+    $('pv-cap').innerHTML = (p.note ? '<div><b>' + esc(p.note) + '</b></div>' : '') +
+      '<div class="muted">' + (p.m ? 'For: ' + esc(cap.title) + ' · ' + esc(cap.sub) : 'Not for one entry' + (p.acct ? ' · ' + esc(shortAcct(p.acct)) : '') + (p.person ? ' · ' + esc(p.person) : '')) + '</div>' +
+      (p.m && !inEntry ? '<button type="button" class="linkbtn" data-pl="entry">Open the entry ›</button>' : '');
+    document.querySelectorAll('.pv-nav').forEach(b => { b.hidden = n < 2; });
+    phHydrate();
+    const want = p.id;
+    phFullUrl(p.id).then(u => {
+      if (!PV || PV.list[PV.i].id !== want) return;
+      const im = $('pv-img'); if (im) im.src = u;
+      const l = $('pv-load'); if (l) l.remove();
+    }, e => { const l = $('pv-load'); if (l && PV && PV.list[PV.i].id === want) l.textContent = isNetErr(e) ? 'No internet: this is the small copy. The full photo comes when you are online.' : errMsg(e); });
+  }
+  function phDownload(blob, name) {
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 8000);
+  }
+  async function phShareOne(p) {
+    try {
+      const b = await (await fetch(await phFullUrl(p.id))).blob();
+      const name = 'Photo ' + (isNum(p.eday) ? sToIso(p.eday) : '') + ' ' + phCaption(p).title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 60) + '.jpg';
+      const f = new File([b], name, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: name });
+      else phDownload(b, name);
+    } catch (e) { if (!e || e.name !== 'AbortError') toast(isNetErr(e) ? 'No internet right now. Try again in a moment.' : errMsg(e), true); }
+  }
+  async function phDeleteOne(p, btn) {
+    if (!confirm('Delete this photo?\n\nIt goes to the bin of your Drive (kept 30 days), and Undo in Change history brings it back.')) return;
+    btn.disabled = true;
+    try {
+      await call('photoDelete', { id: p.id });
+      D.photos = (D.photos || []).filter(x => x[0] !== p.id); cacheSave(); phCacheDrop(p.id);
+      toast('Photo deleted');
+      if (PV) { PV.list = PV.list.filter(x => x.id !== p.id); if (!PV.list.length) phLayerHide(); else { PV.i = Math.min(PV.i, PV.list.length - 1); phViewPaint(); } }
+      phChanged(); refresh(true);
+    } catch (e) { toast(isNetErr(e) ? 'No internet right now. Try again in a moment.' : errMsg(e), true); btn.disabled = false; }
+  }
+  function phGallery(scope) {
+    const list = phScopeList(scope), i = scope.indexOf(':'), kind = scope.slice(0, i), v = scope.slice(i + 1);
+    phLayerShow('card', '<div class="pd"><div class="pd-head"><h3>Photos · ' + esc(kind === 'acct' ? shortAcct(v) : v) + '</h3><button type="button" class="icon-btn" data-pl="close" aria-label="Close">✕</button></div>' +
+      '<div class="ph-grid">' + list.map(p => phCell(p, scope)).join('') + '</div></div>');
+  }
+
+  /** The entries of an account or a person, newest first, to say which one a photo is for. */
+  function phCandidates(acct, person) {
+    const out = [];
+    const add = (s, r) => out.push({ key: s + ':' + r[0], s: s, r: r, day: s === 'inv' ? r[9] : r[1], e: entryInfo(s, r, acct || '') });
+    if (acct) allItems().forEach(it => { if (it.row < 9e8 && acSide(it, acct)) add(it.src, it.r); });
+    else if (person) {
+      personRows(person, '', '').forEach(x => {
+        if (!(x.r[0] < 9e8)) return;
+        add(x.kind === 'om' ? 'om' : 'pfp', x.r);
+        if (x.kind !== 'om') return;
+        const c = out[out.length - 1], e = c.e, r = x.r;
+        c.e = Object.assign({}, e, { title: r[6] || (e.dir === 'in' ? 'Money in' : 'Money out'), sub: [e.dir === 'in' ? 'Money in' : 'Money out', r[5] ? shortAcct(r[5]) : 'no account', isNum(r[9]) ? 'your fee ' + fmtCur(e.cur, r[9]) : ''].filter(Boolean).join(' · ') });
+      });
+      (D.rows || []).forEach(r => { if (r[0] < 9e8 && isSpendRow(r) && itemKey(whomOf(r)) === itemKey(person)) add('fb', r); });
+    }
+    out.sort((a, b) => (isNum(b.day) ? b.day : -1) - (isNum(a.day) ? a.day : -1) || b.r[0] - a.r[0]);
+    return out;
+  }
+  /**
+   * Add photos (o.files) for an account (o.acct) or a person (o.person), or change one photo's details (o.photo):
+   * which entry it is for (or none), its date when it is for no entry, and a note.
+   */
+  function phDetails(o) {
+    const edit = !!o.photo, p = o.photo || null;
+    let acct = o.acct || '', person = o.person || '';
+    if (edit) {
+      const sc = String(o.scope || ''), i = sc.indexOf(':');
+      if (sc.slice(0, i) === 'acct') acct = sc.slice(i + 1); else if (sc.slice(0, i) === 'person') person = sc.slice(i + 1);
+      else if (p.m && p.m.s !== 'pfp') acct = entryInfo(p.m.s, p.m.r).acct || p.acct;
+      else if (p.m) person = p.m.r[2];
+      else if (p.acct) acct = p.acct; else person = p.person;
+    }
+    const where = acct ? shortAcct(acct) : person;
+    const cands = phCandidates(acct, person);
+    let pick = edit && p.m ? p.m.s + ':' + p.m.r[0] : (o.pick || '');
+    if (pick && !cands.some(c => c.key === pick) && p && p.m) cands.unshift({ key: pick, s: p.m.s, r: p.m.r, day: p.m.s === 'inv' ? p.m.r[9] : p.m.r[1], e: entryInfo(p.m.s, p.m.r, acct) });
+    let q = '', more = 0;
+    const preps = edit ? [] : (o.files || []).map(f => ({ file: f, state: 'wait', prep: null, err: '' }));
+    const pics = () => edit ? '<div class="pd-pic">' + phImg(p) + '</div>'
+      : preps.map((x, k) => '<div class="pd-pic ' + x.state + '">' + (x.prep ? '<img src="' + esc(x.prep.thumb) + '" alt="">' : '') + (x.state !== 'sent' ? '<button type="button" data-rm="' + k + '" aria-label="Leave this one out">✕</button>' : '') + '</div>').join('');
+    phLayerShow('card', '<div class="pd" id="pd"><div class="pd-head"><h3>' + (edit ? 'Photo details' : (preps.length > 1 ? preps.length + ' photos' : 'Add photo') + ' · ' + esc(where)) + '</h3>' +
+      '<button type="button" class="icon-btn" data-pl="close" aria-label="Close">✕</button></div>' +
+      '<div class="pd-pics" id="pd-pics">' + pics() + '</div>' +
+      '<div class="lbl">Which entry ' + (edit || preps.length < 2 ? 'is it' : 'are they') + ' for?</div>' +
+      (cands.length > 8 ? '<input type="search" id="pd-q" placeholder="Find it: name, amount or note" autocomplete="off" style="margin-bottom:8px">' : '') +
+      '<div class="rows pd-list" id="pd-list"></div>' +
+      '<div id="pd-datebox">' + dateField('pd-date', edit && isNum(p.day) ? sToIso(p.day) : D.today, 'Date of the photo') + '</div>' +
+      '<label class="fld"><span>Note (optional)</span><input type="text" id="pd-note" maxlength="200" autocomplete="off" placeholder="PayPal receipt, bank slip, bill…" value="' + esc(edit ? p.note : '') + '"></label>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-ghost" data-pl="close">Cancel</button><button type="button" class="btn btn-primary" id="pd-save">' + (edit ? 'Save' : 'Save photo' + (preps.length > 1 ? 's' : '')) + '</button></div>' +
+      '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Photos go in your Drive folder “My Money photos” (private to you). A small copy is kept in your sheet so the app shows them at once.</p></div>');
+    const root = $('pd');
+    wireDates(root);
+    const paintList = () => {
+      const t = q.trim().toLowerCase();
+      const hit = c => !t || [c.e.title, c.e.sub, isNum(c.e.v) ? String(c.e.v) : '', phAmt(c.e), isNum(c.day) ? fmtDay(c.day, true) : ''].join(' ').toLowerCase().indexOf(t) >= 0;
+      const list = cands.filter(hit), lim = 30 + more;
+      const row = c => {
+        const d = isNum(c.day) ? sToDate(c.day) : null, on = c.key === pick;
+        return '<button type="button" class="row' + (on ? ' on' : '') + '" data-c="' + esc(c.key) + '"><span class="pd-tick">' + (on ? '✓' : '') + '</span>' +
+          '<span class="dt">' + (d ? '<b>' + d.getUTCDate() + '</b>' + MON[d.getUTCMonth()] + (d.getUTCFullYear() !== sToDate(TODAY).getUTCFullYear() ? ' ' + String(d.getUTCFullYear()).slice(2) : '') : '–') + '</span>' +
+          '<span class="t"><b>' + esc(c.e.title) + '</b><small><span>' + esc(c.e.sub) + '</span>' + (phFor(c.s, c.r[0]).length ? '<span>📷 ' + phFor(c.s, c.r[0]).length + '</span>' : '') + '</small></span>' +
+          '<span class="a ' + (c.e.dir === 'in' ? 'in' : 'out') + '">' + esc(phAmt(c.e)) + '</span></button>';
+      };
+      $('pd-list').innerHTML = '<button type="button" class="row' + (pick ? '' : ' on') + '" data-c=""><span class="pd-tick">' + (pick ? '' : '✓') + '</span><span class="t"><b>Not for one entry</b><small>Keep it with ' + esc(where) + ', on its date</small></span></button>' +
+        (list.length ? list.slice(0, lim).map(row).join('') : '<div class="empty">' + (t ? 'Nothing matches “' + esc(q) + '”.' : 'No entries yet.') + '</div>') +
+        (list.length > lim ? '<button type="button" class="linkbtn" data-more="1" style="padding:10px 2px">Show ' + Math.min(30, list.length - lim) + ' more</button>' : '');
+      $('pd-datebox').hidden = !!pick;
+    };
+    paintList();
+    if ($('pd-q')) $('pd-q').addEventListener('input', e => { q = e.target.value; more = 0; paintList(); });
+    root.addEventListener('click', e => {
+      const c = e.target.closest('[data-c]'), rm = e.target.closest('[data-rm]'), mo = e.target.closest('[data-more]');
+      if (c) { pick = c.dataset.c; paintList(); return; }
+      if (mo) { more += 30; paintList(); return; }
+      if (rm) { preps.splice(+rm.dataset.rm, 1); $('pd-pics').innerHTML = pics(); if (!preps.length) phLayerHide(); }
+    });
+    // the photos are made ready while you choose
+    (async () => { for (const x of preps) { try { x.prep = await phPrepare(x.file); x.state = 'ready'; } catch (err) { x.state = 'bad'; x.err = errMsg(err); toast(x.err, true); } if ($('pd-pics')) $('pd-pics').innerHTML = pics(); } })();
+    const metaNow = () => {
+      const c = pick ? cands.find(x => x.key === pick) : null, note = $('pd-note').value.trim();
+      if (c) return Object.assign(phMetaOf(c.s, c.r, acct), person && !acct ? { person: person } : {}, { note: note });
+      return { link: null, acct: acct, person: person, date: $('pd-date').value || D.today, note: note };
+    };
+    $('pd-save').addEventListener('click', async () => {
+      const btn = $('pd-save');
+      if (!navigator.onLine) return toast('Photos need internet. Try again when you are online.', true);
+      const meta = metaNow();
+      btn.disabled = true;
+      if (edit) {
+        btn.textContent = 'Saving…';
+        try {
+          await call('photoEdit', { id: p.id, date: meta.date, acct: meta.acct, person: meta.person, note: meta.note, link: meta.link });
+          const a = (D.photos || []).find(x => x[0] === p.id);
+          if (a) { a[1] = isoToS(meta.date); a[2] = meta.acct; a[3] = meta.person; a[4] = meta.note; a[5] = meta.link; }
+          cacheSave(); toast('Photo details saved'); phChanged(); refresh(true);
+          // back to the photo, among the same photos when it is still one of them
+          let sc = o.scope || '';
+          if (!sc || !phScopeList(sc).some(x => x.id === p.id)) sc = meta.acct ? 'acct:' + meta.acct : meta.person ? 'person:' + meta.person : '';
+          const fresh = phScopeList(sc);
+          if (fresh.some(x => x.id === p.id)) phView(fresh, p.id, sc); else phLayerHide();
+        } catch (err) { toast(isNetErr(err) ? 'No internet right now. Try again in a moment.' : errMsg(err), true); btn.disabled = false; btn.textContent = 'Save'; }
+        return;
+      }
+      let ok = 0, bad = 0;
+      for (let k = 0; k < preps.length; k++) {
+        const x = preps[k];
+        if (x.state === 'sent' || x.state === 'bad') continue;
+        btn.textContent = 'Saving ' + (k + 1) + ' of ' + preps.length + '…';
+        while (x.state === 'wait') await new Promise(res => setTimeout(res, 150));
+        if (x.state !== 'ready') continue;
+        try { if (await phSend(x.prep, meta)) { x.state = 'sent'; ok++; } }
+        catch (err) { bad++; toast(isNetErr(err) ? 'No internet right now. Tap Save again when you are online.' : errMsg(err), true); if (isNetErr(err)) break; }
+        if ($('pd-pics')) $('pd-pics').innerHTML = pics();
+      }
+      if (ok) { cacheSave(); phChanged(); refresh(true); }
+      if (!bad) { toast(ok === 1 ? 'Photo saved' : ok + ' photos saved'); phLayerHide(); }
+      else { btn.disabled = false; btn.textContent = 'Try again'; }
+    });
+  }
+  function phAddStart(o) {
+    if (!phCanAdd()) return;
+    phPick(files => phDetails(Object.assign({ files: files }, o)));
+  }
+
+  /* =================== version 14: statements as PDF files, made on this phone =================== */
+  // Each page is drawn like the statement picture (so Bangla names and ৳ look right), then the pages are put in one PDF
+  // file. Share it (WhatsApp, email…), download it, or save it in your Drive.
+  const PG = { W: 1240, H: 1754, M: 80 };   // an A4 page at 150 dots an inch
+  const pgFont = (w, s) => w + ' ' + s + 'px "Hind Siliguri", Arial, sans-serif';
+  let PG_G = null;
+  const pgCtx = () => PG_G || (PG_G = document.createElement('canvas').getContext('2d'));
+  function pgWrap(text, font, maxW, maxLines) {
+    const g = pgCtx(); g.font = font;
+    const out = [];
+    String(text == null ? '' : text).split('\n').forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean);
+      let cur = '';
+      words.forEach(w => {
+        const nx = cur ? cur + ' ' + w : w;
+        if (!cur || g.measureText(nx).width <= maxW) cur = nx; else { out.push(cur); cur = w; }
+        while (g.measureText(cur).width > maxW && cur.length > 1) { let k = cur.length - 1; while (k > 1 && g.measureText(cur.slice(0, k)).width > maxW) k--; out.push(cur.slice(0, k)); cur = cur.slice(k); }
+      });
+      out.push(cur);
+    });
+    if (maxLines && out.length > maxLines) {
+      const keep = out.slice(0, maxLines);
+      let last = keep[maxLines - 1];
+      while (last.length > 1 && g.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      keep[maxLines - 1] = last + '…';
+      return keep;
+    }
+    return out;
+  }
+  /**
+   * doc = {title, meta: [lines], kv: [[label, value, colour, bold]], cols: [{h, w, al, flex}], rows: [{c: [cells], sub, col: [colours], shade}],
+   *        empty, text, notes: [lines], photos: [{id, w, h, cap: [title, line]}], foot}. → pages: [[drawing steps]]
+   */
+  function pgLayout(doc) {
+    const W = PG.W, H = PG.H, M = PG.M, CW = W - 2 * M, BOT = H - M - 40;
+    const pages = [];
+    let ops = null, y = 0;
+    const page = () => { ops = []; pages.push(ops); y = M; if (pages.length > 1) { ops.push({ k: 't', x: M, y: y - 26, t: doc.title, f: pgFont('600', 20), c: '#7a8b82' }); y += 18; } };
+    const room = h => { if (y + h > BOT) { page(); return true; } return false; };
+    page();
+    ops.push({ k: 'r', x: 0, y: 0, w: W, h: 14, c: '#0b6e4f' });
+    pgWrap(doc.title, pgFont('700', 40), CW, 2).forEach(t => { ops.push({ k: 't', x: M, y: y, t: t, f: pgFont('700', 40), c: '#10241b' }); y += 54; });
+    (doc.meta || []).forEach(t => { ops.push({ k: 't', x: M, y: y, t: t, f: pgFont('500', 23), c: '#5b6b63' }); y += 34; });
+    y += 16;
+    if (doc.kv && doc.kv.length) {
+      const lh = 42, h = doc.kv.length * lh + 22;
+      ops.push({ k: 'r', x: M, y: y, w: CW, h: h, c: '#eef5f0', rad: 16 });
+      doc.kv.forEach((kv, i) => {
+        const yy = y + 14 + i * lh;
+        ops.push({ k: 't', x: M + 24, y: yy, t: kv[0], f: pgFont(kv[3] ? '700' : '500', 24), c: '#10241b' });
+        ops.push({ k: 't', x: M + CW - 24, y: yy, t: kv[1], f: pgFont('700', 24), c: kv[2] || '#10241b', al: 'right' });
+      });
+      y += h + 26;
+    }
+    if (doc.cols) {
+      const fixed = doc.cols.reduce((s, c) => s + (c.flex ? 0 : c.w), 0);
+      let xx = M;
+      const cols = doc.cols.map(c => { const o = Object.assign({}, c, { w: c.flex ? CW - fixed : c.w, x: xx }); xx += o.w; return o; });
+      const di = Math.max(0, cols.findIndex(c => c.flex));
+      const head = () => {
+        cols.forEach(c => ops.push({ k: 't', x: c.al === 'right' ? c.x + c.w - 6 : c.x + 6, y: y, t: c.h, f: pgFont('600', 20), c: '#5b6b63', al: c.al }));
+        y += 32; ops.push({ k: 'r', x: M, y: y, w: CW, h: 2, c: '#c9d8cf' }); y += 6;
+      };
+      head();
+      if (!doc.rows.length) { ops.push({ k: 't', x: M + 6, y: y + 12, t: doc.empty || 'No entries in these dates.', f: pgFont('500', 23), c: '#5b6b63' }); y += 56; }
+      doc.rows.forEach(rw => {
+        const lines = cols.map((c, i) => i === di ? pgWrap(rw.c[i], pgFont('600', 23), c.w - 12, 3) : [String(rw.c[i] == null ? '' : rw.c[i])]);
+        const subL = rw.sub ? pgWrap(rw.sub, pgFont('500', 19), cols[di].w - 12, 3) : [];
+        const h = Math.max.apply(null, lines.map(l => l.length)) * 30 + subL.length * 26 + 20;
+        if (room(h)) head();
+        if (rw.shade) ops.push({ k: 'r', x: M, y: y, w: CW, h: h - 2, c: '#f3f7f4' });
+        cols.forEach((c, i) => lines[i].forEach((t, j) => ops.push({ k: 't', x: c.al === 'right' ? c.x + c.w - 6 : c.x + 6, y: y + 10 + j * 30, t: t,
+          f: pgFont(i === di || rw.bold ? (rw.bold ? '700' : '600') : '500', i === di ? 23 : 22), c: (rw.col && rw.col[i]) || '#10241b', al: c.al })));
+        subL.forEach((t, j) => ops.push({ k: 't', x: cols[di].x + 6, y: y + 10 + lines[di].length * 30 + j * 26, t: t, f: pgFont('500', 19), c: '#5b6b63' }));
+        y += h;
+        ops.push({ k: 'r', x: M, y: y - 2, w: CW, h: 1.5, c: '#e3ebe6' });
+      });
+      y += 16;
+    }
+    if (doc.text) {
+      String(doc.text).split('\n').forEach(line => {
+        const bold = /^\*[^*]+\*$/.test(line.trim()), t = bold ? line.trim().slice(1, -1) : line.replace(/\*([^*\n]+)\*/g, '$1'), f = pgFont(bold ? '700' : '500', 25);
+        if (!t.trim()) { y += 16; return; }
+        pgWrap(t, f, CW).forEach(l => { room(38); ops.push({ k: 't', x: M, y: y, t: l, f: f, c: '#10241b' }); y += 38; });
+      });
+      y += 16;
+    }
+    (doc.notes || []).forEach(t => pgWrap(t, pgFont('500', 19), CW).forEach(l => { room(28); ops.push({ k: 't', x: M, y: y, t: l, f: pgFont('500', 19), c: '#5b6b63' }); y += 28; }));
+    if (doc.photos && doc.photos.length) {
+      const gap = 28, half = (CW - gap) / 2, maxH = BOT - M - 150, tall = p => (p.h || 1) > (p.w || 1) * 1.15;
+      let first = true;
+      for (let i = 0; i < doc.photos.length;) {
+        const a = doc.photos[i], b = doc.photos[i + 1], cells = b && tall(a) && tall(b) ? [a, b] : [a], cw = cells.length > 1 ? half : CW;
+        const fit = p => { const w0 = p.w || 1000, h0 = p.h || 1000; let w = Math.min(cw, w0 * 2.5), h = w * h0 / w0; if (h > maxH) { h = maxH; w = h * w0 / h0; } return { w: w, h: h }; };
+        const sizes = cells.map(fit);
+        const caps = cells.map(p => [pgWrap(p.cap[0], pgFont('700', 21), cw, 2), pgWrap(p.cap[1] || '', pgFont('500', 19), cw, 3)]);
+        const capH = Math.max.apply(null, caps.map(c => c[0].length * 29 + c[1].length * 26));
+        const h = Math.max.apply(null, sizes.map(s => s.h)) + capH + 34;
+        if (first) {   // the heading goes on the page of the first photos
+          first = false;
+          if (y + 64 + h > BOT) page(); else y += 14;
+          ops.push({ k: 't', x: M, y: y, t: 'Photos (' + doc.photos.length + ')', f: pgFont('700', 30), c: '#0b6e4f' });
+          y += 50;
+        } else room(h);
+        cells.forEach((p, k) => {
+          const x = M + k * (half + gap), s = sizes[k];
+          ops.push({ k: 'i', id: p.id, x: x, y: y, w: s.w, h: s.h }, { k: 'b', x: x, y: y, w: s.w, h: s.h, c: '#c9d8cf' });
+          let yy = y + s.h + 10;
+          caps[k][0].forEach(t => { ops.push({ k: 't', x: x, y: yy, t: t, f: pgFont('700', 21), c: '#10241b' }); yy += 29; });
+          caps[k][1].forEach(t => { ops.push({ k: 't', x: x, y: yy, t: t, f: pgFont('500', 19), c: '#5b6b63' }); yy += 26; });
+        });
+        y += h; i += cells.length;
+      }
+    }
+    pages.forEach((pg, n) => pg.push({ k: 't', x: M, y: H - M + 6, t: doc.foot || '', f: pgFont('500', 18), c: '#7a8b82' },
+      { k: 't', x: W - M, y: H - M + 6, t: 'Page ' + (n + 1) + ' of ' + pages.length, f: pgFont('500', 18), c: '#7a8b82', al: 'right' }));
+    return pages;
+  }
+  /** Draws the pages and makes each a JPEG: {pages: [{bytes, w, h}], preview: link to page 1}. */
+  async function pgRender(pages, imgs, onStep) {
+    const c = document.createElement('canvas'); c.width = PG.W; c.height = PG.H;
+    const g = c.getContext('2d'), out = [];
+    let preview = '';
+    for (let n = 0; n < pages.length; n++) {
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, PG.W, PG.H);
+      pages[n].forEach(o => {
+        if (o.k === 'r') { g.fillStyle = o.c; if (o.rad && g.roundRect) { g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, o.rad); g.fill(); } else g.fillRect(o.x, o.y, o.w, o.h); }
+        else if (o.k === 'b') { g.strokeStyle = o.c; g.lineWidth = 2; g.strokeRect(o.x, o.y, o.w, o.h); }
+        else if (o.k === 't') { g.font = o.f; g.fillStyle = o.c; g.textAlign = o.al === 'right' ? 'right' : 'left'; g.fillText(o.t, o.x, o.y); }
+        else if (o.k === 'i') {
+          const im = imgs.get(o.id);
+          if (im) { g.imageSmoothingEnabled = true; try { g.imageSmoothingQuality = 'high'; } catch (e) { /* older phones */ } g.drawImage(im, o.x, o.y, o.w, o.h); }
+          else { g.fillStyle = '#f1f6f2'; g.fillRect(o.x, o.y, o.w, o.h); g.fillStyle = '#5b6b63'; g.font = pgFont('500', 22); g.textAlign = 'left'; g.fillText('(photo not loaded: no internet)', o.x + 16, o.y + 16); }
+        }
+      });
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.88));
+      out.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: PG.W, h: PG.H });
+      if (!n) preview = URL.createObjectURL(blob);
+      if (onStep) onStep(n + 1, pages.length);
+      await new Promise(res => setTimeout(res, 0));
+    }
+    c.width = c.height = 0;
+    return { pages: out, preview: preview };
+  }
+  /** One PDF file with a picture of each page. */
+  function pdfOf(jpegs, title) {
+    const enc = new TextEncoder(), parts = [], offs = [];
+    let len = 0;
+    const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (k, body) => { offs[k] = len; put(k + ' 0 obj\n' + body + '\nendobj\n'); };
+    const n = jpegs.length, total = 4 + n * 3;   // 1 catalog, 2 page list, 3 info, then each page, its contents and its picture
+    const pstr = s => '(' + String(s).replace(/[^\x20-\x7e]/g, '').replace(/[\\()]/g, '\\$&') + ')';
+    const t = new Date(), p2 = v => String(v).padStart(2, '0');
+    put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + jpegs.map((j, i) => (4 + i * 3) + ' 0 R').join(' ') + '] >>');
+    obj(3, '<< /Title ' + pstr(title) + ' /Producer (My Money Book) /CreationDate (D:' + t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + p2(t.getHours()) + p2(t.getMinutes()) + p2(t.getSeconds()) + ') >>');
+    jpegs.forEach((j, i) => {
+      const pn = 4 + i * 3, cs = 'q 595.28 0 0 841.89 0 0 cm /P' + i + ' Do Q';
+      obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /P' + i + ' ' + (pn + 2) + ' 0 R >> >> /Contents ' + (pn + 1) + ' 0 R >>');
+      obj(pn + 1, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+      offs[pn + 2] = len;
+      put((pn + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>\nstream\n');
+      put(j.bytes); put('\nendstream\nendobj\n');
+    });
+    const xref = len;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let k = 1; k < total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+    put(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  /** Everything in and out of one account between two days, with the balance after each entry (worked back from today's balance). */
+  function acctStatement(acct, from, to) {
+    const usdA = isUsdAcct(acct), A = D.accounts || {}, ad = ((usdA ? A.usd : A.taka) || []).find(a => a.name === acct) || null;
+    const order = { fb: 0, om: 1, inv: 2, conv: 3 };
+    const items = allItems().filter(it => isNum(it.day) && acSide(it, acct)).sort((a, b) => a.day - b.day || order[a.src] - order[b.src] || a.row - b.row);
+    const net = it => { const s = acSide(it, acct); return s[1] * s[2]; };
+    let bal = ad && isNum(ad.balance) ? ad.balance : 0;
+    const balAfter = new Map();
+    for (let i = items.length - 1; i >= 0; i--) { balAfter.set(items[i], r2(bal)); bal = r2(bal - net(items[i])); }
+    const start = bal, inR = items.filter(it => it.day >= from && it.day <= to), before = items.filter(it => it.day < from);
+    const open = inR.length ? r2(balAfter.get(inR[0]) - net(inR[0])) : before.length ? balAfter.get(before[before.length - 1]) : start;
+    let inn = 0, out = 0;
+    inR.forEach(it => { const s = acSide(it, acct); if (s[1] > 0) inn += s[2]; else out += s[2]; });
+    return { acct: acct, usd: usdA, from: from, to: to, open: open, close: inR.length ? balAfter.get(inR[inR.length - 1]) : open, inn: r2(inn), out: r2(out),
+      lines: inR.map(it => ({ it: it, bal: balAfter.get(it) })), now: ad && isNum(ad.balance) ? ad.balance : null };
+  }
+  /** The photos a statement can have: [{p, line index or -1}] in the order of the statement. */
+  function pdfPhotoList(kind, name, from, to, st) {
+    const inR = p => isNum(p.eday) ? (!isNum(from) || p.eday >= from) && p.eday <= to : !isNum(from);
+    if (kind === 'acct') {
+      const out = [];
+      st.lines.forEach((ln, i) => phFor(ln.it.src, ln.it.row).forEach(p => out.push({ p: p, i: i })));
+      phOfAcct(name).filter(p => !p.m && inR(p)).forEach(p => out.push({ p: p, i: -1 }));
+      return out;
+    }
+    const all = phOfPerson(name), out = [], used = new Set();
+    if (st && st.lines) st.lines.forEach((ln, i) => all.forEach(p => {
+      if (used.has(p.id) || !p.m) return;
+      if ((p.m.s === 'pfp' && p.m.r[0] === ln.row) || (p.m.s === 'om' && ln.link && p.m.r[10] === ln.link)) { used.add(p.id); out.push({ p: p, i: i }); }
+    }));
+    all.filter(p => !p.m && inR(p)).forEach(p => out.push({ p: p, i: -1 }));
+    return out;
+  }
+  const pdfName = s => String(s).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 140);
+  /** The statement PDF sheet: dates, which photos go in, then Share, Download or Save in Drive. kind = 'acct' | 'person' */
+  function pdfSheet(kind, name) {
+    const isAcct = kind === 'acct', label = isAcct ? shortAcct(name) : name;
+    const ns = isAcct ? null : noteState(name);
+    let from, to;
+    if (isAcct) {
+      const fromList = S.page === 'entries' && S.ent.acct === name, firstDay = () => { const d = allItems().filter(it => isNum(it.day) && acSide(it, name)).map(it => it.day); return d.length ? Math.min.apply(null, d) : TODAY; };
+      if (fromList && S.ent.all) { from = firstDay(); to = TODAY; }
+      else { const b = monthBounds(fromList ? S.ent.ym : D.today.slice(0, 7)); from = b.start; to = Math.min(b.end - 1, Math.max(TODAY, b.start)); }
+    } else { from = S.personFrom ? isoToS(S.personFrom) : NaN; to = S.personTo ? isoToS(S.personTo) : TODAY; }
+    let via = S.pfVia, off = new Set(), made = null;
+    const quick = [['m0', 'This month'], ['m1', 'Last month'], ['m3', 'Last 3 months'], ['all', 'Everything']];
+    openSheet('PDF statement · ' + label,
+      '<div class="note">' + (isAcct ? 'Everything in and out of ' + esc(label) + ' between two dates, with the balance after each entry' + (phOn() ? ' and your photos at the end' : '') + '.'
+        : ns ? 'You wrote your own message for ' + esc(name) + ', so the PDF has your message' + (phOn() ? ' and the photos you pick below' : '') + '.'
+        : 'What ' + esc(name) + '’s bill says (amounts after your fees), like the statement on their page' + (phOn() ? ', with the photos you pick' : '') + '.') + '</div>' +
+      (ns ? '' : '<div class="chips" id="pdf-quick" style="margin-bottom:10px">' + quick.map(x => '<button type="button" class="chip" data-q="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+        '<div class="row2"><label class="fld"><span>From' + (isAcct ? '' : ' (optional)') + '</span><input type="date" id="pdf-from"></label><label class="fld"><span>To</span><input type="date" id="pdf-to"></label></div>') +
+      (!isAcct && !ns ? '<label class="toggle" style="margin:-4px 0 8px"><input type="checkbox" id="pdf-via"' + (via ? ' checked' : '') + '>Show how it was paid (bKash, Cash…)</label>' : '') +
+      '<div id="pdf-phs"></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-primary" id="pdf-make">Make PDF</button></div><div class="pdf-step" id="pdf-step"></div><div id="pdf-out"></div>',
+      root => {
+        const fIn = $('pdf-from'), tIn = $('pdf-to');
+        const setDates = () => { if (fIn) fIn.value = isNum(from) ? sToIso(from) : ''; if (tIn) tIn.value = sToIso(to); };
+        const stNow = () => isAcct ? acctStatement(name, from, to) : ns ? null : statementModel(name, isNum(from) ? sToIso(from) : '', sToIso(to), via);
+        const photosNow = () => !phOn() ? [] : ns ? phOfPerson(name).filter(p => !(p.m && p.m.s === 'fb') && (!ns.n.from || !isNum(p.eday) || p.eday >= isoToS(ns.n.from))).slice().reverse().map(p => ({ p: p, i: -1 }))
+          : pdfPhotoList(kind, name, from, to, stNow());
+        const paintPhs = () => {
+          const list = photosNow(), box = $('pdf-phs');
+          if (!phOn()) { box.innerHTML = ''; return; }
+          box.innerHTML = list.length ? '<div class="lbl">Photos to put in (' + (list.length - list.filter(x => off.has(x.p.id)).length) + ' of ' + list.length + ')</div>' +
+            (isAcct ? '' : '<div class="hint" style="font-size:12.5px;color:var(--muted);margin:-2px 2px 8px">A screenshot can show what moved in your account (for example a fee). Untick any you do not want ' + esc(name) + ' to see.</div>') +
+            '<div class="pdf-phs">' + list.map(x => '<label class="pdf-ph' + (off.has(x.p.id) ? ' off' : '') + '">' + phImg(x.p) + '<input type="checkbox" data-pp="' + esc(x.p.id) + '"' + (off.has(x.p.id) ? '' : ' checked') + '><small>' + esc(isNum(x.p.eday) ? fmtDay(x.p.eday) : '–') + '</small></label>').join('') + '</div>'
+            : '<div class="muted" style="font-size:13px;margin:0 2px 12px">No photos in these dates.</div>';
+          phHydrate();
+        };
+        const datesChanged = () => { made = null; $('pdf-out').innerHTML = ''; $('pdf-step').textContent = ''; paintPhs(); };
+        setDates(); paintPhs();
+        if (fIn) fIn.addEventListener('change', () => { from = fIn.value ? isoToS(fIn.value) : (isAcct ? from : NaN); if (isAcct && !fIn.value) setDates(); datesChanged(); });
+        if (tIn) tIn.addEventListener('change', () => { if (tIn.value) to = isoToS(tIn.value); else setDates(); datesChanged(); });
+        if ($('pdf-via')) $('pdf-via').addEventListener('change', e => { via = e.target.checked; datesChanged(); });
+        if ($('pdf-quick')) pickChips($('pdf-quick'), 'q', v => {
+          const ym = D.today.slice(0, 7);
+          if (v === 'm0') { from = monthBounds(ym).start; to = TODAY; }
+          else if (v === 'm1') { const b = monthBounds(shiftMonth(ym, -1)); from = b.start; to = b.end - 1; }
+          else if (v === 'm3') { from = monthBounds(shiftMonth(ym, -2)).start; to = TODAY; }
+          else { from = isAcct ? (function () { const d = allItems().filter(it => isNum(it.day) && acSide(it, name)).map(it => it.day); return d.length ? Math.min.apply(null, d) : TODAY; })() : NaN; to = TODAY; }
+          setDates(); datesChanged();
+        });
+        $('pdf-phs').addEventListener('change', e => { const c = e.target.closest('[data-pp]'); if (!c) return; if (c.checked) off.delete(c.dataset.pp); else off.add(c.dataset.pp); made = null; $('pdf-out').innerHTML = ''; paintPhs(); });
+        $('pdf-make').addEventListener('click', async () => {
+          const btn = $('pdf-make'), step = $('pdf-step');
+          if (isNum(from) && from > to) return toast('From is after To. Change the dates.', true);
+          btn.disabled = true; btn.textContent = 'Making the PDF…';
+          try {
+            const st = stNow(), chosen = photosNow().filter(x => !off.has(x.p.id));
+            let imgs = new Map();
+            if (chosen.length) {
+              step.textContent = 'Getting the photos…';
+              let urls = new Map();
+              try { urls = await phFullMany(chosen.map(x => x.p.id), (d, n) => { step.textContent = 'Getting the photos: ' + d + ' of ' + n + '…'; }); }
+              catch (e) { if (!isNetErr(e)) throw e; toast('No internet: the PDF uses the small copies of the photos it could not get.', true); }
+              for (const x of chosen) {
+                const u = urls.get(x.p.id) || PH_THUMB.get(x.p.id);
+                if (!u) continue;
+                try { imgs.set(x.p.id, await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; })); } catch (e) { /* drawn as "not loaded" */ }
+              }
+            }
+            step.textContent = 'Drawing the pages…';
+            try { if (document.fonts) { await Promise.all([document.fonts.load(pgFont('700', 24)), document.fonts.load(pgFont('500', 24)), document.fonts.load(pgFont('600', 24))]); } } catch (e) { /* the standard font is used */ }
+            const doc = isAcct ? acctPdfDoc(st, chosen) : personPdfDoc(name, st, ns, chosen, from, to);
+            const r = await pgRender(pgLayout(doc), imgs, (k, n) => { step.textContent = 'Drawing page ' + k + ' of ' + n + '…'; });
+            const blob = pdfOf(r.pages, doc.file);
+            made = { blob: blob, name: doc.file + '.pdf' };
+            step.textContent = '';
+            $('pdf-out').innerHTML = '<div class="pdf-res"><img src="' + r.preview + '" alt="Page 1"><div><b>' + esc(made.name) + '</b><small>' + r.pages.length + ' page' + (r.pages.length === 1 ? '' : 's') + ' · ' +
+              (blob.size >= 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB') + (chosen.length ? ' · ' + chosen.length + ' photo' + (chosen.length === 1 ? '' : 's') : '') + '</small></div></div>' +
+              '<div class="btnrow">' + (navigator.share ? '<button type="button" class="btn btn-primary btn-sm" id="pdf-share">' + svg('share') + 'Share</button>' : '') +
+              '<button type="button" class="btn btn-ghost btn-sm" id="pdf-dl">Download</button>' + (phOn() ? '<button type="button" class="btn btn-ghost btn-sm" id="pdf-drive">Save in Drive</button>' : '') + '</div>';
+            const sent = () => { if (!isAcct) sentBill(name); };
+            if ($('pdf-share')) $('pdf-share').addEventListener('click', async () => {
+              try {
+                const f = new File([made.blob], made.name, { type: 'application/pdf' });
+                if (navigator.canShare && !navigator.canShare({ files: [f] })) { phDownload(made.blob, made.name); toast('This phone cannot share files from here: the PDF was downloaded.'); sent(); return; }
+                await navigator.share({ files: [f], title: made.name }); sent();
+              } catch (e) { if (!e || e.name !== 'AbortError') toast('Could not share it. Tap Download instead.', true); }
+            });
+            $('pdf-dl').addEventListener('click', () => { phDownload(made.blob, made.name); sent(); toast('Downloaded: ' + made.name); });
+            if ($('pdf-drive')) $('pdf-drive').addEventListener('click', async e => {
+              const b = e.currentTarget;
+              try {
+                const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).replace(/^data:[^,]*,/, '')); fr.onerror = rej; fr.readAsDataURL(made.blob); });
+                b.disabled = true; b.textContent = 'Saving…';
+                const res = await call('pdfSave', { name: made.name, data: data });
+                sent();
+                b.outerHTML = '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="' + esc(res.url) + '">Open in Drive ›</a>';
+                toast('Saved in your Drive folder “My Money statements”');
+              } catch (err) { toast(isNetErr(err) ? 'No internet right now. Try again in a moment.' : errMsg(err), true); b.disabled = false; b.textContent = 'Save in Drive'; }
+            });
+          } catch (e) {
+            step.textContent = '';
+            toast('The PDF could not be made: ' + errMsg(e), true);
+          } finally { btn.disabled = false; btn.textContent = made ? 'Make it again' : 'Make PDF'; }
+        });
+      });
+  }
+  /** The account statement as pages. chosen = [{p, i}] photos to put in. */
+  function acctPdfDoc(st, chosen) {
+    const f = n => st.usd ? usd(n) : money(n, 2), nums = new Map(), photos = [];
+    chosen.forEach(x => { nums.set(x.p.id, photos.length + 1); photos.push(x.p); });
+    const rows = st.lines.map(ln => {
+      const it = ln.it, s = acSide(it, st.acct), e = entryInfo(it.src, it.r, st.acct);
+      const pn = phFor(it.src, it.row).map(p => nums.get(p.id)).filter(Boolean);
+      return { c: [stDay(it.day, true), e.title, s[1] > 0 ? f(s[2]) : '', s[1] < 0 ? f(s[2]) : '', f(ln.bal)],
+        sub: [e.sub, pn.length ? (pn.length === 1 ? 'Photo ' : 'Photos ') + pn.join(', ') : ''].filter(Boolean).join(' · '), col: [null, null, '#0b6e4f', '#b3263c', null] };
+    });
+    const name = (D.settings || {}).name || '';
+    return {
+      title: st.acct + ' — Statement', file: pdfName(shortAcct(st.acct) + ' statement ' + stDay(st.from, true) + ' to ' + stDay(st.to, true)),
+      meta: [stDay(st.from, true) + ' to ' + stDay(st.to, true) + (st.usd ? ' · in US dollars' : ' · in taka'), (name ? name + ' · ' : '') + 'made on ' + stDay(TODAY, true) + ' with My Money Book'],
+      kv: [['Balance on ' + stDay(st.from - 1, true), f(st.open)], ['Money in', '+' + f(st.inn), '#0b6e4f'], ['Money out', '−' + f(st.out), '#b3263c'], ['Balance on ' + stDay(st.to, true), f(st.close), null, true]],
+      cols: [{ h: 'Date', w: 160 }, { h: 'Details', flex: true }, { h: 'In', w: 165, al: 'right' }, { h: 'Out', w: 165, al: 'right' }, { h: 'Balance', w: 190, al: 'right' }],
+      rows: rows, empty: 'Nothing went in or out of this account in these dates.',
+      notes: [st.now === null ? 'This account has no balance in the app yet, so the balances start at 0.' : 'Balances are worked back from the balance the app shows now (' + f(st.now) + ').'],
+      photos: photos.map((p, k) => { const c = phCaption(p); return { id: p.id, w: p.w, h: p.h, cap: ['Photo ' + (k + 1) + ' · ' + (isNum(p.eday) ? stDay(p.eday, true) : 'no date'), [c.title, p.m ? phAmt(entryInfo(p.m.s, p.m.r, st.acct)) : 'not for one entry', p.note && p.note !== c.title ? p.note : ''].filter(Boolean).join(' · ')] }; }),
+      foot: st.acct + ' · ' + stDay(st.from, true) + ' to ' + stDay(st.to, true)
+    };
+  }
+  /** A person's statement (their bill, or your own message) as pages. */
+  function personPdfDoc(name, st, ns, chosen, from, to) {
+    const nums = new Map(), photos = [];
+    chosen.forEach(x => { nums.set(x.p.id, photos.length + 1); photos.push(x.p); });
+    const by = (D.settings || {}).name || '';
+    const billLine = p => {   // the line of their bill a photo belongs to: what they see (after your fee)
+      if (!p.m) return '';
+      const b = p.m.s === 'pfp' ? p.m.r : p.m.s === 'om' ? billOf(p.m.r) : null;
+      if (!b || b[2] !== name) return '';
+      const a = amtOf(b, UI.pfp);
+      return (a.dir === 'in' ? 'Received ' : 'Paid ') + fmtCur(a.cur, a.v, 2) + (b[6] ? ' · ' + b[6] : '');
+    };
+    const caps = p => ['Photo ' + nums.get(p.id) + ' · ' + (isNum(p.eday) ? stDay(p.eday, true) : 'no date'), [billLine(p), p.note].filter(Boolean).join(' · ') || (p.m ? '' : 'not for one entry')];
+    if (ns) return {
+      title: name + ' — Message', file: pdfName(name + ' message ' + stDay(TODAY, true)), meta: [(by ? by + ' · ' : '') + stDay(TODAY, true)],
+      text: noteFull(ns).text, photos: photos.map(p => ({ id: p.id, w: p.w, h: p.h, cap: caps(p) })), foot: name + ' · ' + stDay(TODAY, true)
+    };
+    const both = (k) => [st.seen.BDT ? money(st.tot.BDT[k], 2) : '', st.seen.USD ? usd(st.tot.USD[k]) : ''].filter(Boolean).join(' + ');
+    const fmtV = x => x.cur === 'USD' ? usd(x.v) : money(x.v, 2);
+    const rows = st.lines.map((x, i) => {
+      const pn = chosen.filter(c => c.i === i).map(c => nums.get(c.p.id));
+      return { c: [isNum(x.day) ? stDay(x.day, true) : 'no date', x.note || (x.dir === 'in' ? 'Received' : 'Paid'), x.dir === 'in' ? fmtV(x) : '', x.dir === 'out' ? fmtV(x) : ''],
+        sub: [x.via ? 'via ' + x.via : '', pn.length ? (pn.length === 1 ? 'Photo ' : 'Photos ') + pn.join(', ') : ''].filter(Boolean).join(' · '), col: [null, null, '#0b6e4f', '#b3263c'] };
+    });
+    const period = st.from !== null ? stDay(st.from, true) + ' to ' + stDay(st.to, true) : 'All entries up to ' + stDay(st.to, true);
+    return {
+      title: name + ' — Account statement', file: pdfName(name + ' statement ' + (st.from !== null ? stDay(st.from, true) + ' to ' : 'up to ') + stDay(st.to, true)),
+      meta: [period, (by ? by + ' · ' : '') + 'made on ' + stDay(TODAY, true)],
+      kv: (st.from !== null ? [['Balance on ' + stDay(st.from - 1, true), stBal(st, 'open')]] : []).concat([['Total received', both('inn'), '#0b6e4f'], ['Total paid', both('out'), '#b3263c'], ['Balance on ' + stDay(st.to, true), stBal(st, 'close'), null, true]]),
+      cols: [{ h: 'Date', w: 170 }, { h: 'Details', flex: true }, { h: 'Received', w: 200, al: 'right' }, { h: 'Paid', w: 200, al: 'right' }],
+      rows: rows, empty: 'No entries in these dates.',
+      photos: photos.map(p => ({ id: p.id, w: p.w, h: p.h, cap: caps(p) })), foot: name + ' · ' + period
+    };
+  }
+  const v14Note = () => D && !D.v14 && !IN_GAS ? '<div class="note warn"><b>New: photos of your transactions</b> (screenshots and receipts on accounts, entries and people, and PDF statements with them). One more step: paste the new <b>Code.gs</b> in Apps Script, then Deploy → Manage deployments → ✏️ → New version.</div>' : '';
+
   const ACT = {
     'add': el => entryForm({ type: el.dataset.type, whom: el.dataset.who }),
     'refresh': () => refresh(false),
     'close-sheet': () => closeSheet(),
     'queue': () => queueSheet(),
-    'entry': el => { const r = (D.rows || []).find(x => x[0] === +el.dataset.row); if (!r) return; if (r[14]) return queueSheet(); if (editable(r)) entryForm({ row: r[0] }); else viewOnlyEntry(r); },
+    'entry': el => { const r = (D.rows || []).find(x => x[0] === +el.dataset.row); if (!r) return; if (r[14]) return queueSheet(); phOpenEntry('fb', r); },   // version 14: with its photos
     'ent-month': el => { S.ent.ym = shiftMonth(S.ent.ym, +el.dataset.k); S.ent.limit = 200; render(); },
     'ent-type': el => { S.ent.type = el.dataset.t; render(); },
     'ent-more': () => { S.ent.limit += 200; render(); },
@@ -4672,11 +5714,11 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     'bz-unbuy': async el => { const b = (D.bazar || []).find(x => x[0] === +el.dataset.row); if (!b) return;
       try { await save('bazarUnbuy', { row: b[0], item: b[2] }, b[2] + ' is back on the list'); b[1] = 'To buy'; b[8] = ''; render(); } catch (e) { /* shown */ } },
     'om-add': el => omForm({ person: el.dataset.person, dir: el.dataset.dir }),
-    'om-edit': el => omForm({ row: +el.dataset.row }),
+    'om-edit': el => { const r = (D.om || []).find(x => x[0] === +el.dataset.row); if (r) phOpenEntry('om', r); else omForm({ row: +el.dataset.row }); },
     'amt-edit': el => amountForm(el.dataset.kind, +el.dataset.row),   // version 11
     'copy-text': () => { if (S.page === 'person' || S.page === 'pfperson') sentBill(S.arg); const t = $('p-text'); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } if (!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('Copied'), () => toast('Select the text and copy it', true)); else toast(ok ? 'Copied' : 'Select the text and copy it', !ok); },
-    'inv-add': () => invoiceForm(null), 'inv-edit': el => invoiceForm(+el.dataset.row),
-    'conv-add': () => convForm(null), 'conv-edit': el => convForm(+el.dataset.row),
+    'inv-add': () => invoiceForm(null), 'inv-edit': el => { const i = (D.invoices || []).find(x => x[0] === +el.dataset.row); if (i) phOpenEntry('inv', i); else invoiceForm(+el.dataset.row); },
+    'conv-add': () => convForm(null), 'conv-edit': el => { const c = (D.convs || []).find(x => x[0] === +el.dataset.row); if (c) phOpenEntry('conv', c); else convForm(+el.dataset.row); },
     'bal': el => balanceForm(el.dataset.kind, el.dataset.name),
     'fd-add': () => fdForm(null), 'fd-edit': el => fdForm(+el.dataset.row),
     'set': el => settingForm(el.dataset.key, el.dataset.cat),
@@ -4704,7 +5746,12 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
     'person-rename': el => renameForm(el.dataset.name, 'om'),
     'pfp-rename': el => renameForm(el.dataset.name, 'pfp'),
     'pfp-add': el => pfpForm({ person: el.dataset.person, dir: el.dataset.dir }),
-    'pfp-edit': el => pfpForm({ row: +el.dataset.row }),
+    'pfp-edit': el => {   // version 14: a bill line of an entry shows that entry's photos; a line only on the bill has its own
+      const b = (D.pfp || []).find(x => x[0] === +el.dataset.row);
+      pfpForm({ row: +el.dataset.row });
+      const om = b && b[12] ? (D.om || []).find(r => r[10] === b[12]) : null;
+      if (om) phStrip('om', om); else if (b) phStrip('pfp', b);
+    },
     'pfp-sync': async el => { try { await save('pfpSync', null, x => (x.added || x.updated || x.removed) ? 'Brought over: ' + [x.added ? x.added + ' new' : '', x.updated ? x.updated + ' changed' : '', x.removed ? x.removed + ' deleted' : ''].filter(Boolean).join(', ') : 'Already up to date', el); } catch (e) { /* shown */ } },
     'setup-now': async el => {
       if (el.disabled) return;
@@ -4766,14 +5813,13 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
           try { const blob = await (await fetch(url)).blob(); const file = new File([blob], 'Statement - ' + st.name + '.png', { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Statement ' + st.name }); else toast('Long-press the picture to share it.'); } catch (e) { if (e && e.name !== 'AbortError') toast('Long-press the picture to share it.'); } }); });
     },
-    'st-pdf': async el => {
-      const st = statementModel(S.arg, S.personFrom, S.personTo, S.pfVia);
-      const ns = noteState(S.arg);
-      const title = ns ? 'message ' + stDay(TODAY, true) : st.from !== null ? stDay(st.from, true) + ' to ' + stDay(st.to, true) : 'up to ' + stDay(st.to, true);
-      const html = ns ? textPdfHtml(S.arg, noteFull(ns).text) : statementHtml(st);
-      try { const r = await save('makeStatementPdf', { person: st.name, title: title, html: html }, null, el); sentBill(S.arg);
-        openSheet('Statement PDF', '<div class="note">Saved in your Drive folder "My Money statements" (private to you). Open it, then use Drive\'s share or download button to send it.</div><a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="' + esc(r.url) + '">Open ' + esc(r.name) + '</a>'); } catch (e) { /* shown */ }
-    },
+    'st-pdf': () => pdfSheet('person', S.arg),   // version 14: made on this phone, with the photos you pick
+    // version 14: photos
+    'ph-add': el => phAddStart({ acct: el.dataset.acct || '', person: el.dataset.person || '' }),
+    'ph-open': el => { const sc = el.dataset.scope || ''; phView(phScopeList(sc), el.dataset.id, sc); },
+    'ph-entry': el => phView(phFor(el.dataset.s, +el.dataset.row), null, 'entry:' + el.dataset.s + ':' + el.dataset.row),
+    'ph-all': el => phGallery(el.dataset.scope || ''),
+    'ph-pdf': el => pdfSheet(el.dataset.kind, el.dataset.name),
     'work-edit': el => { const r = ((D.work || {}).rows || []).find(x => x[0] === +el.dataset.row); if (!r) return; if (r[9]) return queueSheet(); workForm({ row: r[0] }); },
     'inc-month': el => { S.incYm = shiftMonth(S.incYm || D.today.slice(0, 7), +el.dataset.k); if (S.incYm > D.today.slice(0, 7)) S.incYm = D.today.slice(0, 7); render(); },
     'rate-refresh': async el => { try { await save('rateRefresh', null, x => 'Dollar rate today: ৳' + Number(x.rate).toFixed(2) + ' (' + x.source + ')', el); } catch (e) { /* shown */ } },
@@ -4799,9 +5845,14 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
   });
   let resizeT;
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (D && (S.page === 'budget' || S.page === 'income') && !$('sheet-wrap').classList.contains('on')) render(); }, 200); });
-  const onHistory = st => { st = st || {}; if (st.page) { if ($('sheet-wrap').classList.contains('on')) { $('sheet-wrap').classList.remove('on'); document.body.style.overflow = ''; } go(st.page, st.arg, true); } };
+  const onHistory = st => { st = st || {}; phLayerHide(true); if (st.page) { if ($('sheet-wrap').classList.contains('on')) { $('sheet-wrap').classList.remove('on'); document.body.style.overflow = ''; } go(st.page, st.arg, true); } };
   if (IN_GAS) { try { google.script.history.setChangeHandler(e => onHistory(e.state)); } catch (e) { /* not available */ } }
-  else window.addEventListener('popstate', e => onHistory(e.state));
+  else window.addEventListener('popstate', e => { if (PH_SKIP) { PH_SKIP--; return; } if (phLayerOn()) { phLayerHide(true); return; } onHistory(e.state); });   // version 14: the photo layer first
+  document.addEventListener('keydown', e => {
+    if (!phLayerOn()) return;
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); phLayerHide(); }
+    else if (PV && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) phViewStep(e.key === 'ArrowLeft' ? -1 : 1);
+  }, true);
 
   /* =================== version 12: the installed app =================== */
   // Connect once: the link that ends in /exec (Deploy → New deployment, "Anyone") and the key from makeAppKey.
