@@ -573,6 +573,12 @@ img[data-ph]:not([src]) { opacity: 0; }
 .pdf-res b { display: block; word-break: break-word; font-size: 14px; }
 .pdf-res small { color: var(--muted); }
 .pdf-step { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; min-height: 20px; }
+.phnew-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.phnew-add { width: 84px; height: 84px; border-radius: 12px; border: 1.5px dashed var(--line); background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; align-content: center; gap: 2px; font-size: 22px; padding: 0; }
+.phnew-add span { font: 600 12px var(--font); }
+.phm.wait b { left: 2px; right: 2px; text-align: center; }
+.acct-new { margin: 0 0 14px; }
+.acct-new .lbl { margin-bottom: 6px; }
 </style>
 </head>
 <body>
@@ -615,8 +621,9 @@ img[data-ph]:not([src]) { opacity: 0; }
 
 <script>
 /* My Money Book app, version 14 (2 Dec 2026), with Code.gs version 14 (13 and 12 work too, without photos):
-   - 14: photos and screenshots of your transactions. Add them to an entry (from its form), to an account (tap it on
-     Accounts, or its list of entries) or to a person (their page). Small copies show next to the entries; tap one to see
+   - 14: photos and screenshots of your transactions. Add them to an entry (from its form, also while adding it: the photo
+     waits with the entry and is saved with it), to an account (tap it on Accounts, or its list of entries: it can also add
+     money in or out of that account there) or to a person (their page). Small copies show next to the entries; tap one to see
      it full size. PDF statements for an account or a person, with the photos in them: share, download or save in Drive.
    Version 13 (27 Nov 2026), with Code.gs version 13 (12 works too):
    - 13: a one-time "Set up now" note for the lighter sheet (Code.gs 13 removes formulas only the app needs and works them out itself).
@@ -954,6 +961,7 @@ img[data-ph]:not([src]) { opacity: 0; }
   /** Puts a new entry in the waiting list and returns at once. */
   function queueAdd(fn, p, label) {
     p.uid = p.uid || uid();
+    phWaitTake(fn, p, label);   // version 14: photos picked in the form are saved with this entry
     const item = { id: p.uid, fn: fn, p: p, label: label, at: Date.now(), state: 'waiting', err: '' };
     QUEUE.push(item); qStore();
     if (D) { mergePending(); buildIndex(); }
@@ -965,7 +973,7 @@ img[data-ph]:not([src]) { opacity: 0; }
   async function flushQueue() {
     if (qBusy) return;
     clearTimeout(qTimer);
-    if (!QUEUE.some(q => q.state === 'waiting')) { paintSync(); return; }
+    if (!QUEUE.some(q => q.state === 'waiting')) { paintSync(); phWaitRun(); return; }
     if (!navigator.onLine) { paintSync(); if (D && !sheetOpen()) render(); return; }   // "online" starts it again
     qBusy = true;
     let sent = 0, stopped = false;
@@ -976,6 +984,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       try {
         const res = await call(q.fn, q.p);
         SENT[q.id] = res || {};
+        phWaitSent(q.id, res);   // version 14: its photos now know its row
         QUEUE = QUEUE.filter(x => x !== q); qStore(); sent++;
         if (res && res.row && !res.dup) { DONE.push({ id: q.id, fn: q.fn, p: q.p, label: q.label, state: 'done', doneAt: Date.now(), doneRow: res.row }); doneStore(); }
         if (res && res.warn) toast(res.warn, true);
@@ -990,6 +999,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     paintSync();
     if (D) { mergePending(); buildIndex(); if (!sheetOpen()) render(); }
     if (sent) refresh(true);
+    phWaitRun();   // version 14
   }
   window.addEventListener('online', () => { paintSync(); flushQueue(); });
   window.addEventListener('offline', () => { paintSync(); if (D && !sheetOpen()) render(); });
@@ -1016,7 +1026,7 @@ img[data-ph]:not([src]) { opacity: 0; }
         const redraw = () => { root.querySelector('#q-list').innerHTML = draw(); };
         root.addEventListener('click', e => {
           const rm = e.target.closest('[data-qrm]'), rt = e.target.closest('[data-qretry]');
-          if (rm) { const q = QUEUE.find(x => x.id === rm.dataset.qrm); if (q && confirm('Remove "' + q.label + '"? It will not be saved.')) { QUEUE = QUEUE.filter(x => x !== q); qStore(); mergePending(); buildIndex(); paintSync(); redraw(); } }
+          if (rm) { const q = QUEUE.find(x => x.id === rm.dataset.qrm); if (q && confirm('Remove "' + q.label + '"? It will not be saved.')) { QUEUE = QUEUE.filter(x => x !== q); qStore(); phWaitDrop(q.id); mergePending(); buildIndex(); paintSync(); redraw(); } }
           if (rt) { const q = QUEUE.find(x => x.id === rt.dataset.qretry); if (q) { q.state = 'waiting'; q.err = ''; qStore(); redraw(); flushQueue(); } }
         });
         root.querySelector('#q-send').addEventListener('click', () => { QUEUE.forEach(q => { if (q.state === 'failed') { q.state = 'waiting'; q.err = ''; } }); qStore(); flushQueue(); setTimeout(redraw, 300); });
@@ -1241,7 +1251,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     if (acct && isNum(r[6])) { const into = fbInto(r, acct); amt = (into ? '+' : '−') + money(r[6]); kind = into ? 'in' : 'out'; }
     // no small picture when the item's own picture is already that person's face ("Mom Expense")
     const face = who && !myPic('item', r[2]) && !itemEmoji(r[2]) ? itemFace(r[2], r[3]) : '';
-    const ph = phMark('fb', r[0]);   // version 14: its photo
+    const ph = r[14] ? phWaitMark(r[14]) : phMark('fb', r[0]);   // version 14: its photo (⏳ while it waits with the entry)
     if (face && itemKey(face) === itemKey(who)) return '<button class="row" data-act="entry" data-row="' + r[0] + '">' + itemPic(r[2], r[3]) +
       '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + ph + '<span class="a ' + kind + '">' + amt + '</span></button>';
     return '<button class="row" data-act="entry" data-row="' + r[0] + '">' + (who ? '<span class="icw">' + itemPic(r[2], r[3]) + '<span class="wb">' + whoPic(who, 'xs') + '</span></span>' : itemPic(r[2], r[3])) +
@@ -1458,7 +1468,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       if (r[6]) bits.push(esc(r[6]));
       if (isNum(r[9])) bits.push('your fee ' + fmtCur(a.cur, r[9]));
       if (r[11]) bits.push(pendPill(r[11]));
-      return '<button class="row" data-act="om-edit" data-row="' + r[0] + '">' + picHtml('person', r[2]) + '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + phMark('om', r[0]) +
+      return '<button class="row" data-act="om-edit" data-row="' + r[0] + '">' + picHtml('person', r[2]) + '<span class="t"><b>' + esc(r[2]) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' + (r[11] ? phWaitMark(r[11]) : phMark('om', r[0])) +
         '<span class="a ' + (s > 0 ? 'in' : 'out') + '">' + (s > 0 ? '+' : '−') + fmtCur(a.cur, a.v) + '</span></button>';
     }
     if (it.src === 'inv') {
@@ -1552,8 +1562,8 @@ img[data-ph]:not([src]) { opacity: 0; }
         (ad && isNum(ad.appDay) ? 'You checked it on ' + esc(fmtDay(ad.appDay, true)) + (isNum(ad.app) ? ': ' + esc(fa(ad.app)) : '') : 'Balance not checked yet') +
         '</small></div><div style="text-align:right">' + (ad && isNum(ad.balance) ? '<div class="bal">' + esc(fa(ad.balance)) + '</div><small class="muted">balance now</small>' : '') +
         (ad ? '<br><button class="linkbtn" data-act="bal" data-kind="' + (usdA ? 'usd' : 'taka') + '" data-name="' + esc(acct) + '">Check ›</button>' : '') + '</div></div>' +
-        // version 14: photos of this account, and its statement as a PDF
-        '<div class="btnrow acct-acts">' + (phOn() ? '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-add" data-acct="' + esc(acct) + '">📷 Add photo</button>' : '') +
+        // version 14: add to this account, its photos, and its statement as a PDF
+        acctNewHtml(acct) + '<div class="btnrow acct-acts">' + (phOn() ? '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-add" data-acct="' + esc(acct) + '">📷 Add photo</button>' : '') +
           '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-pdf" data-kind="acct" data-name="' + esc(acct) + '">📄 PDF statement</button>' +
           (phOfAcct(acct).length ? '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-all" data-scope="' + esc('acct:' + acct) + '">' + phOfAcct(acct).length + ' photo' + (phOfAcct(acct).length === 1 ? '' : 's') + '</button>' : '') + '</div>';
       if (ad && isNum(ad.appDay) && isNum(ad.app) && !f.cat && !f.who && f.type === 'all' && (allTime || (ad.appDay >= B.start && ad.appDay < B.end))) {
@@ -2004,7 +2014,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     const title = (onBill ? x.b[6] : r[6]) || (isIn ? 'Money in' : 'Money out');
     // the amount is its own button, to change it at once; an entry that is not on their bill has no amount here
     return '<div class="row prow"><button class="rowmain" data-act="' + (x.kind === 'om' ? 'om-edit' : 'pfp-edit') + '" data-row="' + r[0] + '"><span class="ic sm" style="background:' + (isIn ? 'var(--green-soft)' : 'var(--pom-soft)') + '">' + (isIn ? '↓' : '↑') + '</span>' +
-      '<span class="t"><b>' + esc(title) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span></button>' + phMark(x.kind === 'om' ? 'om' : 'pfp', r[0]) +
+      '<span class="t"><b>' + esc(title) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span></button>' + (x.kind === 'om' && r[11] ? phWaitMark(r[11]) : phMark(x.kind === 'om' ? 'om' : 'pfp', r[0])) +
       '<button type="button" class="amtbtn a ' + (onBill ? (isIn ? 'in' : 'out') : 'mv') + '" data-act="amt-edit" data-kind="' + x.kind + '" data-row="' + r[0] + '" aria-label="Change the amount">' +
         (onBill ? (isIn ? '+' : '−') + fmtCur(show.cur, show.v) + '<small>✎ amount</small>' : '—<small>✎ open</small>') + '</button></div>';
   }
@@ -3130,6 +3140,8 @@ img[data-ph]:not([src]) { opacity: 0; }
       whom: r ? whomOf(r) : (opts.whom ? canonWho(opts.whom) : ''), whoTouched: !!(r && r[16]) || !!opts.whom, sticky: '' };
     F.seg = !!r || F.type !== 'exp';   // Move money and Money in are opened from the Accounts page
     if (r) { F.acct[F.type] = r[7] || lastAcctFor(F.type); F.to = r[8] || 'Cash'; }
+    // version 14: opened from one account (+ Money in, − Spent, Move): that account for every kind, and the kinds to switch between
+    if (!r && opts.acct) { F.seg = true; if (spendAccounts().indexOf(opts.acct) >= 0) F.acct.exp = opts.acct; F.acct.in = opts.acct; F.acct.move = opts.acct; }
     const cats = (D.lists.categories || []).filter(isSpend);
     const html =
       (r ? picLine('item', r[2], 'a photo of it') : '') +
@@ -3319,7 +3331,7 @@ img[data-ph]:not([src]) { opacity: 0; }
             ' <button class="linkbtn" id="f-undo" style="margin-left:6px">Undo</button>';
           el('f-undo').addEventListener('click', async () => {
             const still = QUEUE.find(x => x.id === item.id && x.state !== 'sending');
-            if (still) { QUEUE = QUEUE.filter(x => x !== still); qStore(); mergePending(); buildIndex(); paintSync(); el('f-saved').hidden = true; toast('Removed ' + p.item); return; }
+            if (still) { QUEUE = QUEUE.filter(x => x !== still); qStore(); phWaitDrop(still.id); mergePending(); buildIndex(); paintSync(); el('f-saved').hidden = true; toast('Removed ' + p.item); return; }
             const res = SENT[item.id];
             if (!res || !res.row) return toast('Still sending. Try Undo again in a moment.', true);
             try { await save('undoEntry', { row: res.row, item: res.item }, 'Removed ' + res.item); DONE = DONE.filter(x => x.id !== item.id); doneStore(); mergePending(); D.rows = D.rows.filter(x => x[0] !== res.row); el('f-saved').hidden = true; } catch (e) { /* shown */ }
@@ -3352,6 +3364,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       paint();
       if (F.mode === 'add' && window.innerWidth >= 720) el('f-item').focus();
     });
+    if (!r) phNewField();   // version 14: a photo saved with the new entry
   }
   function viewOnlyEntry(r) {
     const why = 'This purchase comes from your Bazar list. To change it, open Bazar & Tasks and tap Undo next to it, then mark it bought again.';
@@ -3517,6 +3530,7 @@ img[data-ph]:not([src]) { opacity: 0; }
         });
         if (!r && window.innerWidth >= 720) $(opts.person ? 'om-amt' : 'om-person').focus();
       });
+    if (!r) phNewField();   // version 14: a photo saved with the new entry
   }
 
   /** version 11: change a People amount at once (tap the amount on a person page). The amount on their bill is what
@@ -3620,9 +3634,9 @@ img[data-ph]:not([src]) { opacity: 0; }
       });
   }
 
-  function convForm(row) {
+  function convForm(row, opts) {
     const c = row ? (D.convs || []).find(x => x[0] === row) : null;
-    let from = c ? c[2] : ((D.lists.usdAccounts || [])[0] || ''), to = c ? c[5] : 'BRAC Bank';
+    let from = c ? c[2] : ((opts && opts.from) || (D.lists.usdAccounts || [])[0] || ''), to = c ? c[5] : 'BRAC Bank';
     openSheet(c ? 'Edit dollars to taka' : 'Move dollars to taka',
       '<div class="fld"><span class="lbl">From (dollar account)</span><div class="chips" id="cv-from">' + chipsHtml(D.lists.usdAccounts || [], from, 'acct') + '</div></div>' +
       '<div class="row2"><label class="fld"><span>Dollars sent ($)</span><input type="text" inputmode="decimal" id="cv-usd" value="' + esc(c && isNum(c[3]) ? c[3] : '') + '"></label><label class="fld"><span>Taka received (৳)</span><input type="text" inputmode="decimal" id="cv-tk" value="' + esc(c && isNum(c[4]) ? c[4] : '') + '"></label></div>' +
@@ -3664,6 +3678,7 @@ img[data-ph]:not([src]) { opacity: 0; }
           : '<span>Money in since then</span><b>' + fmtA(a.inSince) + '</b><span>Money out since then</span><b>' + fmtA(a.outSince) + '</b>')) + '</div>' +
       (isNum(a.gap) && Math.abs(a.gap) >= 1 ? '<div class="note warn">When you checked on ' + esc(fmtDay(a.appDay, true)) + ', the app showed ' + (a.gap > 0 ? fmtA(a.gap) + ' more' : fmtA(-a.gap) + ' less') + ' than your entries. Something may not be logged, or a number was typed wrong.</div>' : '') +
       (a.note ? '<div class="note">' + esc(a.note) + '</div>' : '') +
+      acctNewHtml(a.name) +   // version 14: add money in or out of this account here
       (allAccts().indexOf(a.name) >= 0 ? '<div class="btnrow" style="margin:-4px 0 14px"><button type="button" class="btn btn-ghost btn-sm" data-act="acct-entries" data-name="' + esc(a.name) + '">See every entry in and out of ' + esc(shortAcct(a.name)) + ' ›</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-act="ph-pdf" data-kind="acct" data-name="' + esc(a.name) + '">📄 PDF statement</button></div>' + phBlockHtml('acct', a.name) : '') +   // version 14
       '<label class="fld"><span>' + (isTotal ? 'New total (' + cur + ')' : 'Balance your ' + (kind === 'usd' ? 'platform' : 'bank or app') + ' shows now (' + cur + ')') + '</span><input type="text" inputmode="decimal" id="ba-amt" value="' + esc(isNum(a.app) && a.appDay === TODAY ? a.app : '') + '"><span class="hint">' + (isTotal ? 'This total is typed by you.' : v6 ? 'Entries already logged for that day are taken as included. Anything you add after you save, even later the same day, moves the balance.' : 'Entries dated after the date below are added to it. Earlier ones are already included in what your app shows.') + '</span></label>' +
@@ -5306,6 +5321,122 @@ img[data-ph]:not([src]) { opacity: 0; }
     phPick(files => phDetails(Object.assign({ files: files }, o)));
   }
 
+  /* ---- version 14: a photo picked while adding an entry, saved with it ---- */
+  // The entry goes the usual way (at once, or waiting on the phone without internet). Its photos wait for it: kept on this
+  // phone (Cache Storage, so they survive closing the app) and sent as soon as the entry is in your sheet, linked to it.
+  let PH_NEW = null;   // the photo field of the form that is open
+  const PH_WKEY = 'mymoneybook.phwait', PH_WMEM = new Map();
+  let PH_WAITS = (function () { try { const a = JSON.parse(localStorage.getItem(PH_WKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+  let PH_WBUSY = false;
+  function phWaitStore() { try { localStorage.setItem(PH_WKEY, JSON.stringify(PH_WAITS.map(j => ({ id: j.id, fn: j.fn, p: j.p, label: j.label, row: j.row || 0, items: j.items.map(x => ({ uid: x.uid, sent: !!x.sent })) })))); } catch (e) { /* kept while the app is open */ } }
+  async function phWaitPut(u, prep) { try { const c = await phCache(); if (c) await c.put('./__wait/' + encodeURIComponent(u), new Response(JSON.stringify(prep))); } catch (e) { /* kept while the app is open */ } }
+  async function phWaitGet(u) { try { const c = await phCache(); const r = c ? await c.match('./__wait/' + encodeURIComponent(u)) : null; return r ? JSON.parse(await r.text()) : null; } catch (e) { return null; } }
+  async function phWaitDel(u) { try { const c = await phCache(); if (c) await c.delete('./__wait/' + encodeURIComponent(u)); } catch (e) { /* ignore */ } }
+  /** The "Photo (optional)" field of an add form, put just above its Save button. */
+  function phNewField() {
+    PH_NEW = null;
+    if (!phOn() || !sheetOpen()) return;
+    const body = $('sheet-body'), acts = body.querySelector('.sheet-actions');
+    if (!acts || $('ph-new')) return;
+    const box = document.createElement('div'); box.className = 'fld phnew'; box.id = 'ph-new';
+    acts.parentNode.insertBefore(box, acts);
+    const st = PH_NEW = { items: [], box: box };
+    st.paint = () => {
+      if (!box.isConnected) return;
+      box.innerHTML = '<span class="lbl">Photo (optional)</span><div class="phnew-row">' +
+        st.items.map((x, k) => '<span class="pd-pic' + (x.prep ? '' : ' wait') + '">' + (x.prep ? '<img src="' + esc(x.prep.thumb) + '" alt="">' : '') + '<button type="button" data-rmn="' + k + '" aria-label="Leave this photo out">✕</button></span>').join('') +
+        '<button type="button" class="phnew-add" data-addn="1">📷<span>' + (st.items.length ? 'Another' : 'Add a photo') + '</span></button></div>' +
+        '<span class="hint">A screenshot or a receipt. It is saved with this entry' + (navigator.onLine ? '' : ' when you are back online') + '.</span>';
+    };
+    box.addEventListener('click', e => {
+      const add = e.target.closest('[data-addn]'), rm = e.target.closest('[data-rmn]');
+      if (rm) { st.items.splice(+rm.dataset.rmn, 1); st.paint(); return; }
+      if (!add) return;
+      phPick(files => {
+        files.forEach(f => {
+          const x = { uid: uid(), prep: null };
+          x.promise = phPrepare(f).then(pr => { x.prep = pr; st.paint(); return pr; }, err => { toast(errMsg(err), true); st.items = st.items.filter(y => y !== x); st.paint(); return null; });
+          st.items.push(x);
+        });
+        st.paint();
+      });
+    });
+    st.paint();
+  }
+  /** queueAdd: the photos of the form go with this entry. */
+  function phWaitTake(fn, p, label) {
+    const st = PH_NEW;
+    if (!st || !st.items.length || !st.box.isConnected || (fn !== 'addEntry' && fn !== 'omAdd')) return;
+    const keep = ['date', 'item', 'qty', 'price', 'acct', 'to', 'cat', 'whom', 'person', 'inn', 'out', 'cur'], small = {};
+    keep.forEach(k => { if (p[k] !== undefined) small[k] = p[k]; });
+    const job = { id: p.uid, fn: fn, p: small, label: label, row: 0, items: st.items.map(x => ({ uid: x.uid, sent: false, promise: x.promise })) };
+    job.items.forEach(x => { x.promise.then(pr => { if (pr) { PH_WMEM.set(x.uid, pr); phWaitPut(x.uid, pr); } else x.sent = true; }); });
+    PH_WAITS.push(job); phWaitStore();
+    st.items = []; st.paint();
+  }
+  /** flushQueue: the entry is in your sheet now. */
+  function phWaitSent(id, res) { const j = PH_WAITS.find(x => x.id === id); if (j && res && res.row && !res.dup) { j.row = res.row; phWaitStore(); } }
+  function phWaitDrop(id) {
+    const j = PH_WAITS.find(x => x.id === id); if (!j) return;
+    PH_WAITS = PH_WAITS.filter(x => x !== j); phWaitStore();
+    j.items.forEach(x => { PH_WMEM.delete(x.uid); phWaitDel(x.uid); });
+  }
+  /** What the photo keeps of its new entry (with its row once known). */
+  function phWaitMeta(j) {
+    const p = j.p, day = p.date ? isoToS(p.date) : NaN, L = {};
+    if (j.fn === 'addEntry') {
+      Object.assign(L, { s: 'fb', i: p.item, a: r2((Number(p.qty) || 1) * (Number(p.price) || 0)), c: p.acct });
+      if (isNum(day)) L.d = day; if (j.row) L.r = j.row;
+      return { link: L, acct: p.acct || '', person: p.whom && !isMe(p.whom) && !isFam(p.whom) ? p.whom : '', date: p.date || D.today, note: '' };
+    }
+    Object.assign(L, { s: 'om', p: p.person, a: Number(p.inn) || Number(p.out) || 0, t: p.cur || 'BDT' });
+    if (p.acct) L.c = p.acct; if (isNum(day)) L.d = day; if (j.row) L.r = j.row;
+    return { link: L, acct: p.acct || '', person: p.person || '', date: p.date || D.today, note: '' };
+  }
+  /** Sends the photos of entries that are in your sheet now (after each save, when back online, and when the app opens). */
+  async function phWaitRun() {
+    if (PH_WBUSY || !PH_WAITS.length || !phOn() || !navigator.onLine) return;
+    PH_WBUSY = true;
+    let saved = 0, entries = 0;
+    try {
+      for (const j of PH_WAITS.slice()) {
+        if (QUEUE.some(q => q.id === j.id)) continue;   // the entry itself is still waiting (or could not be saved)
+        const meta = phWaitMeta(j);
+        for (const x of j.items) {
+          if (x.sent) continue;
+          let pr = PH_WMEM.get(x.uid) || (x.promise ? await x.promise : null) || await phWaitGet(x.uid);
+          if (!pr) { x.sent = true; continue; }   // gone from this phone (its storage was cleared)
+          pr = Object.assign({}, pr, { uid: x.uid });   // the same uid every time: never saved twice
+          try { await phSend(pr, meta); saved++; }
+          catch (e) {
+            if (isNetErr(e) || / \(key\)$/.test(errMsg(e))) { phWaitStore(); return; }
+            toast('A photo of ' + j.label + ' was not saved: ' + errMsg(e), true);
+          }
+          x.sent = true; PH_WMEM.delete(x.uid); phWaitDel(x.uid); phWaitStore();
+        }
+        PH_WAITS = PH_WAITS.filter(y => y !== j); phWaitStore(); entries++;
+      }
+    } finally {
+      PH_WBUSY = false;
+      if (saved) { toast((saved === 1 ? 'Photo' : saved + ' photos') + ' saved with your entr' + (entries > 1 ? 'ies' : 'y')); cacheSave(); phChanged(); refresh(true); }
+    }
+  }
+  /** A row still waiting to be saved: its photo with ⏳. */
+  function phWaitMark(qid) {
+    const j = PH_WAITS.find(x => x.id === qid); if (!j || !j.items.some(x => !x.sent)) return '';
+    const x = j.items.find(y => !y.sent), pr = PH_WMEM.get(x.uid) || null, n = j.items.filter(y => !y.sent).length;
+    return '<span class="phm wait" title="The photo is saved with the entry">' + (pr ? '<img src="' + esc(pr.thumb) + '" alt="">' : '') + '<b>⏳' + (n > 1 ? ' ' + n : '') + '</b></span>';
+  }
+  /** On an account's sheet and its list of entries: add money in or out of it here (with a photo if you like). */
+  function acctNewHtml(a) {
+    if (allAccts().indexOf(a) < 0) return '';
+    const b = (k, t) => '<button type="button" class="btn btn-ghost btn-sm" data-act="acct-new" data-k="' + k + '" data-acct="' + esc(a) + '">' + t + '</button>';
+    const usdA = isUsdAcct(a);
+    return '<div class="acct-new"><span class="lbl">Add to ' + esc(shortAcct(a)) + (phOn() ? ' (with a photo if you like)' : '') + '</span><div class="btnrow">' +
+      (usdA ? b('om-in', '+ Money in') + b('om-out', '− Money out') + b('conv', '💱 Dollars to taka')
+        : b('in', '+ Money in') + (LOCKED.test(a) ? '' : b('exp', '− Spent')) + b('move', '🔁 Move money') + (LOCKED.test(a) ? '' : b('om-in', '👥 For a person'))) + '</div></div>';
+  }
+
   /* =================== version 14: statements as PDF files, made on this phone =================== */
   // Each page is drawn like the statement picture (so Bangla names and ৳ look right), then the pages are put in one PDF
   // file. Share it (WhatsApp, email…), download it, or save it in your Drive.
@@ -5820,6 +5951,12 @@ img[data-ph]:not([src]) { opacity: 0; }
     'ph-entry': el => phView(phFor(el.dataset.s, +el.dataset.row), null, 'entry:' + el.dataset.s + ':' + el.dataset.row),
     'ph-all': el => phGallery(el.dataset.scope || ''),
     'ph-pdf': el => pdfSheet(el.dataset.kind, el.dataset.name),
+    'acct-new': el => {   // version 14: money in or out of one account, from its page
+      const a = el.dataset.acct, k = el.dataset.k;
+      if (k === 'conv') return convForm(null, { from: a });
+      if (k === 'om-in' || k === 'om-out') return omForm({ dir: k === 'om-in' ? 'in' : 'out', cur: isUsdAcct(a) ? 'USD' : 'BDT', acct: a });
+      entryForm({ type: k, acct: a });
+    },
     'work-edit': el => { const r = ((D.work || {}).rows || []).find(x => x[0] === +el.dataset.row); if (!r) return; if (r[9]) return queueSheet(); workForm({ row: r[0] }); },
     'inc-month': el => { S.incYm = shiftMonth(S.incYm || D.today.slice(0, 7), +el.dataset.k); if (S.incYm > D.today.slice(0, 7)) S.incYm = D.today.slice(0, 7); render(); },
     'rate-refresh': async el => { try { await save('rateRefresh', null, x => 'Dollar rate today: ৳' + Number(x.rate).toFixed(2) + ' (' + x.source + ')', el); } catch (e) { /* shown */ } },
