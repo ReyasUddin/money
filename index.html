@@ -17,6 +17,7 @@
   --green: #0b6e4f; --green-2: #0e8a63; --green-deep: #073d2d; --green-soft: #e2f1e9;
   --marigold: #f5a524; --marigold-soft: #fff1d6; --marigold-ink: #6e4300;
   --pom: #c9364a; --pom-soft: #fbe8eb; --sky: #2f6fde; --sky-soft: #e7eefc; --plum: #7b3fa0; --plum-soft: #f3eaf8;
+  --sv: #b5487a; --sv-soft: #fbe9f1;
   --heat-0: #ecefe9; --heat-1: #fde9bf; --heat-2: #f9cf74; --heat-3: #f2a92c; --heat-4: #d4820d; --heat-5: #a65f04;
   --font: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --num: "Sora", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -31,6 +32,7 @@
     --green: #19a57a; --green-2: #22b98a; --green-deep: #06281d; --green-soft: #15342a;
     --marigold-soft: #3a2b10; --marigold-ink: #ffd27d;
     --pom: #ef6b7c; --pom-soft: #3a1c22; --sky: #6d9cf0; --sky-soft: #19284a; --plum: #b58ad6; --plum-soft: #2b1f37;
+    --sv: #e38db4; --sv-soft: #36202b;
     --heat-0: #1d2b24; --heat-1: #4a3a17; --heat-2: #7a5a14; --heat-3: #b07f12; --heat-4: #dd9f1d; --heat-5: #f7c04e;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3);
   }
@@ -499,6 +501,23 @@ textarea.ntext { min-height: 300px; font: 15px/1.5 var(--font); white-space: pre
 .chkmark { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 8px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green); font: 600 13px var(--font); border-bottom: 0 !important; }
 .acct-hits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .acct-hits .whochip.sm > span:not(.ic) { max-width: 260px; }
+/* version 14.2: savings (money that is a saving, not a debt) */
+.sv-pill { background: var(--sv-soft); color: var(--sv); }
+.svbox { border: 1.5px dashed var(--sv); border-radius: 14px; padding: 4px 12px 10px; margin: 0 0 12px; background: var(--sv-soft); }
+.svbox .toggle { padding: 8px 0 6px; }
+.svbox .toggle input { accent-color: var(--sv); }
+.svbox .seg { margin: 2px 0 8px; }
+.svbox .seg button.on { background: var(--sv); color: #fff; }
+.svbox .hint { margin: 0; }
+.sv-pots { display: grid; gap: 10px; margin-bottom: 12px; }
+.sv-pot { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.sv-pot.on { border-color: var(--sv); background: var(--sv-soft); }
+.sv-pot small { color: var(--muted); grid-column: 1; }
+.sv-pot .v { grid-row: 1 / span 2; grid-column: 2; font-size: 18px; color: var(--sv); text-align: right; }
+.sv-pot .btnrow { grid-column: 1 / -1; margin-top: 6px; }
+.sv-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 14px; margin: -4px 0 14px; border-radius: 14px; background: var(--sv-soft); color: var(--ink); font-size: 14px; }
+.sv-sum b { color: var(--sv); }
+.row .a.sv { color: var(--sv); }
 /* version 14: photos of your transactions, PDF statements */
 :root { --ph-cam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375877d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E"); }
 img[data-ph]:not([src]) { opacity: 0; }
@@ -895,9 +914,11 @@ img[data-ph]:not([src]) { opacity: 0; }
     // People entries: the row, its bill line, the person's balance and the totals
     const sm = D.summary || {}, d = { taka: 0, others: 0, usd: 0, othersU: 0, usable: 0 };
     oms.forEach((q, i) => {
-      const p = q.p, usdE = p.cur === 'USD', inn = Number(p.inn) || 0, out = Number(p.out) || 0, fee = Number(p.fee) || 0, day = p.date ? isoToS(p.date) : '';
-      const link = p.bill === false ? '' : 'P' + q.id;
-      D.om.push([9e8 + i, day, p.person, usdE ? '' : (inn || ''), usdE ? '' : (out || ''), p.acct || '', p.note || '', usdE ? (inn || '') : '', usdE ? (out || '') : '', fee || '', link, q.id]);
+      const sv = q.p.saving === 'mine' || q.p.saving === 'theirs' ? q.p.saving : '';   // version 14.2: a saving is never on a bill, and has no fee
+      const p0 = q.p, usdE = p0.cur === 'USD', inn = Number(p0.inn) || 0, out = Number(p0.out) || 0, fee = sv ? 0 : (Number(p0.fee) || 0), day = p0.date ? isoToS(p0.date) : '';
+      const p = Object.assign({}, p0, { person: p0.person || (sv === 'mine' ? 'My savings' : '') });
+      const link = p.bill === false || sv ? '' : 'P' + q.id;
+      D.om.push([9e8 + i, day, p.person, usdE ? '' : (inn || ''), usdE ? '' : (out || ''), p.acct || '', p.note || '', usdE ? (inn || '') : '', usdE ? (out || '') : '', fee || '', link, q.id, sv]);
       if (link) {
         const auto = inn ? r2(inn - fee) : r2(out + fee), bAmt = p.bill && Number(p.bill.amt) > 0 ? Number(p.bill.amt) : auto;
         const bNote = p.bill && p.bill.note !== undefined && p.bill.note !== null ? p.bill.note : (p.note || '');
@@ -907,7 +928,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       dirty.add('people');
       let pp = (D.people || (D.people = [])).find(x => x.name === p.person);
       if (!pp) { pp = { name: p.person, inn: 0, out: 0, hold: 0, innUsd: 0, outUsd: 0, holdUsd: 0 }; D.people.push(pp); }
-      const net = inn - out - fee;
+      const net = sv === 'mine' ? 0 : inn - out - fee;   // your own saving is not money you hold for others
       if (usdE) { pp.innUsd = r2((pp.innUsd || 0) + inn); pp.outUsd = r2((pp.outUsd || 0) + out); pp.holdUsd = r2((pp.holdUsd || 0) + net); D.omTotalUsd = r2((D.omTotalUsd || 0) + net); D.feesU = r2((D.feesU || 0) + fee); d.othersU -= net; }
       else { pp.inn = r2((pp.inn || 0) + inn); pp.out = r2((pp.out || 0) + out); pp.hold = r2((pp.hold || 0) + net); D.omTotal = r2((D.omTotal || 0) + net); D.feesT = r2((D.feesT || 0) + fee); d.others -= net; }
       ['omTotal', 'omTotalUsd', 'feesT', 'feesU'].forEach(k => dirty.add(k));
@@ -1347,7 +1368,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     sec.latest = '<section class="panel"><h2>Latest entries<span class="grow"></span><button class="linkbtn" data-go="entries">See all</button></h2><div class="rows">' + (recent.length ? recent.map(entryRow).join('') : '<div class="empty">No entries yet.</div>') + '</div></section>';
     const L = ['hero', 'actions', 'work', 'attention', 'tasks', 'categories'], R = ['money', 'upcoming', 'latest'];
     const pick = keys => want.filter(k => keys.indexOf(k) >= 0).map(k => sec[k]).filter(Boolean).join('');
-    return (D.ready ? '' : setupNote()) + (D.v5ready ? '' : v5Note()) + v6Note() + v9Note() + v10Note() + v13Note() + v14Note() + '<div class="grid home-grid"><div class="stack">' + pick(L) + '</div><div class="stack">' + pick(R) + '</div></div>';
+    return (D.ready ? '' : setupNote()) + (D.v5ready ? '' : v5Note()) + v6Note() + v9Note() + v10Note() + v13Note() + v14Note() + v14saveNote() + '<div class="grid home-grid"><div class="stack">' + pick(L) + '</div><div class="stack">' + pick(R) + '</div></div>';
   };
   /** Home card: tap a company to log minutes (or a total), see today and this month in $ and ৳ next to what you spent. */
   function workCard(st, wst) {
@@ -1436,7 +1457,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     (D.om || []).forEach(r => {
       const a = amtOf(r, UI.om);
       out.push({ src: 'om', row: r[0], day: isNum(r[1]) ? r[1] : NaN, kind: 'people', r: r, a: a, ac: r[5] ? [[r[5], a.dir === 'in' ? 1 : -1, a.v]] : [],
-        text: r[2] + ' ' + r[5] + ' ' + r[6] + ' people ' + (a.dir === 'in' ? 'money in' : 'money out') });
+        text: r[2] + ' ' + r[5] + ' ' + r[6] + ' people ' + (a.dir === 'in' ? 'money in' : 'money out') + (svKind(r) ? ' saving savings' : '') });
     });
     (D.invoices || []).forEach(i => {
       if (!(isNum(i[6]) && i[6] > 0)) return;   // nothing has arrived yet
@@ -1463,7 +1484,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     const side = acct ? acSide(it, acct) : null;
     const sign = (side, dflt) => side ? side[1] : dflt;
     if (it.src === 'om') {
-      const r = it.r, a = it.a, s = sign(side, a.dir === 'in' ? 1 : -1), bits = ['<span class="pill p-plum">People</span>', a.dir === 'in' ? 'money in' : 'money out'];
+      const r = it.r, a = it.a, s = sign(side, a.dir === 'in' ? 1 : -1), bits = [svKind(r) ? svPill(svKind(r)) : '<span class="pill p-plum">People</span>', a.dir === 'in' ? 'money in' : 'money out'];
       if (r[5] && r[5] !== acct) bits.push(esc(shortAcct(r[5]))); else if (!r[5]) bits.push('no account');
       if (r[6]) bits.push(esc(r[6]));
       if (isNum(r[9])) bits.push('your fee ' + fmtCur(a.cur, r[9]));
@@ -1885,6 +1906,60 @@ img[data-ph]:not([src]) { opacity: 0; }
   // Your entries (Others Money) move your balances. Each one has a bill line (People for People) that is what the
   // person sees: the amount after your fee, and any note you set for the bill. Lines can also be only on the bill.
   const billOf = r => r && r[10] ? (D.pfp || []).find(x => x[12] === r[10]) : null;
+  /* ---------- version 14.2: savings ---------- */
+  // A People entry can be a saving instead of a debt: "mine" (your own money kept with this person, e.g. in their PayPal)
+  // or "theirs" (their money they keep with you). Savings are never on a bill and never "you owe" / "they owe";
+  // Money in adds to the saving, Money out takes from it. Your own saving is not counted as others' money.
+  const svKind = r => r && (r[12] === 'mine' || r[12] === 'theirs') ? r[12] : '';
+  const svOk = () => !!(D && D.v14save === true);
+  const svPill = k => '<span class="pill sv-pill">🐷 ' + (k === 'mine' ? 'my saving' : 'their saving') + '</span>';
+  const svAmt = p => [Math.abs(p.t) >= 0.005 || Math.abs(p.u) < 0.005 ? money(p.t, 0) : '', Math.abs(p.u) >= 0.005 ? '<span style="color:var(--sky)">' + usd(p.u) + '</span>' : ''].filter(Boolean).join(' · ');
+  /** Savings of one person (name), or of everyone (name null): the two pots, and every saving entry with the pot after it. */
+  function savingsOf(name) {
+    const pots = { mine: { t: 0, u: 0, n: 0 }, theirs: { t: 0, u: 0, n: 0 } }, rows = [], by = {};
+    (D.om || []).filter(r => svKind(r) && (name == null || r[2] === name))
+      .sort((x, y) => (isNum(x[1]) ? x[1] : -1) - (isNum(y[1]) ? y[1] : -1) || x[0] - y[0]).forEach(r => {
+        const k = svKind(r), a = amtOf(r, UI.om), net = a.dir === 'in' ? a.v : -a.v;
+        const sum = (p) => { if (a.cur === 'USD') p.u = r2(p.u + net); else p.t = r2(p.t + net); p.n++; };
+        sum(pots[k]);
+        const pp = by[r[2]] = by[r[2]] || { mine: { t: 0, u: 0, n: 0 }, theirs: { t: 0, u: 0, n: 0 } };
+        sum(pp[k]);
+        rows.push({ r: r, k: k, a: a, bal: a.cur === 'USD' ? pots[k].u : pots[k].t });
+      });
+    return { mine: pots.mine, theirs: pots.theirs, rows: rows, n: rows.length, by: by };
+  }
+  /** The Savings card of a person page: the two pots with their buttons, and every saving entry. */
+  function savingsPanelHtml(name) {
+    if (!svOk()) return '';
+    const sv = savingsOf(name);
+    // the buttons start with the pot's currency and the account its last entry used
+    const last = k => { const x = sv.rows.filter(y => y.k === k).pop(); return x ? x : null; };
+    const btn = (k, dir, t, cls) => {
+      const p = sv[k], lx = last(k), cur = Math.abs(p.u) >= 0.005 && Math.abs(p.t) < 0.005 ? 'USD' : lx ? lx.a.cur : '';
+      return '<button class="btn btn-' + (cls || (dir === 'in' ? 'primary' : 'ghost')) + ' btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="' + dir + '" data-saving="' + k + '"' +
+        (cur ? ' data-cur="' + cur + '"' : '') + (lx && lx.r[5] ? ' data-acct="' + esc(lx.r[5]) + '"' : '') + '>' + t + '</button>';
+    };
+    const pot = (k, title, sub) => {
+      const p = sv[k], other = sv[k === 'mine' ? 'theirs' : 'mine'];
+      if (!p.n && other.n) return '<div class="btnrow">' + btn(k, 'in', '🐷 + ' + (k === 'mine' ? 'Your saving with ' + esc(name) : esc(name) + '’s saving with you'), 'ghost') + '</div>';   // only the pot in use is shown in full
+      return '<div class="sv-pot' + (p.n ? ' on' : '') + '"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small><b class="v">' + (p.n ? svAmt(p) : '—') + '</b>' +
+        '<div class="btnrow">' + btn(k, 'in', '+ Add to it') + (p.n ? btn(k, 'out', '− Take out') : '') + '</div></div>';
+    };
+    const row = x => {
+      const r = x.r, a = x.a, isIn = a.dir === 'in', bits = [esc(isNum(r[1]) ? fmtDay(r[1], true) : 'no date'), svPill(x.k)];
+      if (r[5]) bits.push(esc(shortAcct(r[5])));
+      bits.push('saving ' + fmtCur(a.cur, x.bal));
+      if (r[11]) bits.push(pendPill(r[11]));
+      return '<button class="row" data-act="om-edit" data-row="' + r[0] + '"><span class="ic sm" style="background:var(--sv-soft)">' + (isIn ? '↓' : '↑') + '</span>' +
+        '<span class="t"><b>' + esc(r[6] || (isIn ? 'Added to the saving' : 'Taken from the saving')) + '</b><small>' + bits.map(b => '<span>' + b + '</span>').join('') + '</small></span>' +
+        (r[11] ? phWaitMark(r[11]) : phMark('om', r[0])) + '<span class="a sv">' + (isIn ? '+' : '−') + fmtCur(a.cur, a.v) + '</span></button>';
+    };
+    return '<section class="panel" id="sv-panel"><h2>🐷 Savings<span class="grow"></span>' + (sv.n ? '<span class="pill p-grey">' + sv.n + '</span>' : '') + '</h2>' +
+      '<div class="hint" style="margin:-4px 0 10px">Savings are not debts: they are never on ' + esc(name) + '’s bill and never in “you owe” or “they owe”. Money in adds to a saving, Money out takes from it, and the account you pick moves as usual.</div>' +
+      '<div class="sv-pots">' + pot('mine', 'Your saving with ' + name, 'your own money kept with them (or in their account): it counts as yours') +
+        pot('theirs', name + '’s saving with you', 'their money kept with you: it counts as money you hold for others') + '</div>' +
+      (sv.n ? '<div class="rows">' + sv.rows.slice().reverse().map(row).join('') + '</div>' : '') + '</section>';
+  }
   const sameAmt = (a, b) => Math.abs((a || 0) - (b || 0)) < 0.005;
   // version 11: what each person owes you, or you owe them, comes from the amounts on their bill (People for People),
   // not from what moved in your accounts. p.hold / p.holdUsd are the bill balance; p.real has the account entries (after fees).
@@ -1933,14 +2008,17 @@ img[data-ph]:not([src]) { opacity: 0; }
     const owe = ppl.filter(p => p.hold < 0).reduce((s, p) => s - p.hold, 0), oweU = ppl.filter(p => (p.holdUsd || 0) < 0).reduce((s, p) => s - p.holdUsd, 0);
     const mine = ppl.filter(p => p.hold > 0).reduce((s, p) => s + p.hold, 0), mineU = ppl.filter(p => (p.holdUsd || 0) > 0).reduce((s, p) => s + p.holdUsd, 0);
     const heldNet = ppl.reduce((s, p) => s + (p.hold || 0), 0);
-    return v9Note() + pfpBanner() + searchBox('pp-q', S.peopleQ, 'Search a person (' + ppl.length + ' people)') +
+    const SV = savingsOf(null);   // version 14.2
+    const svSum = SV.n ? '<div class="sv-sum"><span>🐷 <b style="color:inherit">Savings</b> (not debts, not on bills):</span>' +
+      (SV.mine.n ? '<span>yours with others <b>' + svAmt(SV.mine) + '</b></span>' : '') + (SV.theirs.n ? '<span>others’ with you <b>' + svAmt(SV.theirs) + '</b></span>' : '') + '</div>' : '';
+    return v9Note() + v14saveNote() + pfpBanner() + searchBox('pp-q', S.peopleQ, 'Search a person (' + ppl.length + ' people)') +
       '<div id="pp-tiles">' +
       '<div class="tiles tiles-4" style="margin-bottom:14px">' +
         '<div class="tile t-plum"><span>You owe others</span><b>' + money(mine, 0) + (mineU ? '<span class="sub">and ' + usd(mineU) + '</span>' : '') + '</b><small>money you hold for them, by their bills</small></div>' +
         '<div class="tile t-pom"><span>Others owe you</span><b>' + money(owe, 0) + (oweU ? '<span class="sub">and ' + usd(oweU) + '</span>' : '') + '</b><small>you paid more than you got, by their bills</small></div>' +
         '<div class="tile t-green"><span>Your fees</span><b>' + money(D.feesT || 0, 0) + (D.feesU ? '<span class="sub">and ' + usd(D.feesU) + '</span>' : '') + '</b><small>your money, kept off the bills</small></div>' +
         '<div class="tile"><span>Add money in / out</span><button class="btn btn-primary btn-sm" data-act="om-add" style="margin-top:6px">New entry</button></div>' +
-      '</div>' + liquidityNote(r2(heldNet)) + whoSpendCard() + '</div>' +
+      '</div>' + svSum + liquidityNote(r2(heldNet + SV.theirs.t)) + whoSpendCard() + '</div>' +
       '<section class="panel"><h2>Everyone<span class="grow"></span><span class="pill p-grey" id="pp-count">' + ppl.length + ' people · ' + (D.om || []).length + ' entries</span></h2><div class="rows" id="pp-list">' + ppl.map(p => {
         const ms = spOf(mS, p.name), as = spOf(aS, p.name), mon = MON[cm.m - 1];
         if (p.spendOnly) {
@@ -1949,8 +2027,13 @@ img[data-ph]:not([src]) { opacity: 0; }
             '<span class="t"><b>' + esc(p.name) + '</b><small>' + sub.map(s => '<span>' + esc(s) + '</span>').join('') + '</small></span>' +
             '<span class="a">' + money(ms.t, 0) + '<small>spent in ' + mon + '</small></span></button>';
         }
-        const h = holdHtml(p.hold, p.holdUsd);
+        let h = holdHtml(p.hold, p.holdUsd);
         const sub = p.billOnly ? ['<span class="pill p-sky">only on bills</span>'] : [p.n + (p.n === 1 ? ' entry' : ' entries')];
+        const ps = SV.by[p.name];   // version 14.2: their savings, apart from the bill
+        if (ps) {
+          ['mine', 'theirs'].forEach(k => { if (ps[k].n) sub.push('<span class="pill sv-pill">🐷 ' + (k === 'mine' ? 'your saving ' : 'their saving ') + svAmt(ps[k]) + '</span>'); });
+          if (!p.bill) { const k = ps.mine.n ? 'mine' : 'theirs'; h = { cls: 'sv', html: svAmt(ps[k]), lbl: k === 'mine' ? 'your saving' : 'their saving' }; }
+        }
         if (ms.t) sub.push('spent on them ' + money(ms.t, 0) + ' in ' + mon);
         if (p.fee.t || p.fee.u) sub.push('your fees ' + [p.fee.t ? money(p.fee.t, 0) : '', p.fee.u ? usd(p.fee.u) : ''].filter(Boolean).join(' + '));
         const gone = goneLines(p.name).length;   // version 11
@@ -1980,7 +2063,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     const from = fromIso ? isoToS(fromIso) : -Infinity, to = toIso ? isoToS(toIso) : Infinity;
     const inR = d => !isNum(d) ? !(fromIso || toIso) : d >= from && d <= to;
     const rows = [];
-    (D.om || []).filter(r => r[2] === name).forEach(r => {
+    (D.om || []).filter(r => r[2] === name && !svKind(r)).forEach(r => {   // version 14.2: savings have their own card
       const b = billOf(r), counts = !!b && b[2] === name;
       rows.push({ kind: 'om', r: r, a: amtOf(r, UI.om), b: b, ba: counts ? amtOf(b, UI.pfp) : null, day: r[1] });
     });
@@ -2031,6 +2114,7 @@ img[data-ph]:not([src]) { opacity: 0; }
         '<div class="kv"><span>Spent in ' + MONTH[cm.m - 1] + '</span><b>' + money(inM(cm)) + '</b><span>Spent in ' + MONTH[pm.m - 1] + '</span><b>' + money(inM(pm)) + '</b><span>All time</span><b>' + money(sumAmt(mine)) + '</b></div>' +
         '<div class="btnrow" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="add" data-type="exp" data-who="' + esc(name) + '">+ Expense for ' + esc(whoLabel(name)) + '</button>' +
           (me || fam ? '' : '<button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in">+ Money in</button><button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="out">− Money out</button>' +
+            (svOk() ? '<button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in" data-saving="mine">🐷 Saving</button>' : '') +
             (mine.length ? '<button class="btn btn-ghost btn-sm" data-act="person-rename" data-name="' + esc(name) + '">Rename</button>' : '')) + '</div>' +
         (me || fam ? '' : '<div class="hint" style="margin-top:10px">Money you keep for ' + esc(name) + ', or pay from their money, goes in + Money in / − Money out. Then their balance and statement show here too.</div>') +
       '</section>' + (phOn() ? '<section class="panel">' + phBlockHtml('person', me ? meName() : fam ? FAMILY : name) + '</section>' : '') + '</div>' + whoSpendHtml(name) + '</div>';   // version 14: photos
@@ -2078,8 +2162,9 @@ img[data-ph]:not([src]) { opacity: 0; }
           '</div></div>' + goneHtml + kv +
         '<div style="margin-top:12px">' + datesRow('p-from', 'p-to', S.personFrom, S.personTo) + '</div>' +
         '<div class="btnrow" style="margin-top:6px"><button class="btn btn-primary btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in">+ Money in</button><button class="btn btn-danger btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="out">− Money out</button>' +
+          (svOk() ? '<button class="btn btn-ghost btn-sm" data-act="om-add" data-person="' + esc(name) + '" data-dir="in" data-saving="mine">🐷 Saving</button>' : '') +
           '<button class="btn btn-ghost btn-sm" data-act="pfp-add" data-person="' + esc(name) + '">+ Line only on the bill</button><button class="btn btn-ghost btn-sm" data-act="add" data-type="exp" data-who="' + esc(name) + '">+ Expense for them</button><button class="btn btn-ghost btn-sm" data-act="person-rename" data-name="' + esc(name) + '">Rename</button></div>' +
-      '</section>' + (phOn() ? '<section class="panel">' + phBlockHtml('person', name) + '</section>' : '') + (spentOn ? whoSpendHtml(name) : '') +   // version 14: photos
+      '</section>' + savingsPanelHtml(name) + (phOn() ? '<section class="panel">' + phBlockHtml('person', name) + '</section>' : '') + (spentOn ? whoSpendHtml(name) : '') +   // version 14: photos; 14.2: savings
       sendPanelHtml(name, st, text, ranged) + '</div>' +
       '<section class="panel"><h2>Every entry<span class="grow"></span><span class="pill p-grey">' + rows.length + '</span></h2>' +
         '<div class="hint" style="margin:-4px 0 8px">Amounts here are what their bill says, and the balance uses them. Tap an amount to change it. Tap the entry to see everything, including the amount that moved in your account.</div><div class="rows">' +
@@ -3418,16 +3503,22 @@ img[data-ph]:not([src]) { opacity: 0; }
     let billOn = r ? (!!b || !r[10]) : true;
     let manualAmt = !!(b && b[7] === 'edited' && !sameAmt(ba.v, (ra ? ra.v : 0) + ((ra && ra.dir === 'in' ? -1 : 1) * (isNum(r[9]) ? r[9] : 0))));
     let manualNote = !!(b && (b[6] || '') !== (r[6] || ''));
+    // version 14.2: a saving (mine: your own money kept with them; theirs: their money kept with you): no bill, no fee
+    let sv = r ? svKind(r) : (svOk() && (opts.saving === 'mine' || opts.saving === 'theirs') ? opts.saving : '');
+    let svLast = sv || 'mine';
     const feeOk = D.v7ready !== false;
     const people = peopleAll().map(p => p.name);
     const usdOk = D.omUsd !== false;
-    openSheet(r ? 'Edit entry' : (opts.person ? opts.person : 'New People entry'),
+    openSheet(r ? (sv ? 'Edit saving' : 'Edit entry') : (opts.person ? opts.person : sv ? 'New saving' : 'New People entry'),
       '<div class="seg" id="om-dir"><button type="button" data-d="in">Money in</button><button type="button" data-d="out">Money out</button></div>' +
+      (svOk() || sv ? '<div class="svbox" id="om-sv"><label class="toggle"><input type="checkbox" id="om-svon"' + (sv ? ' checked' : '') + '><span>🐷 <b>Saving</b> · not a debt, not on the bill</span></label>' +
+        '<div class="seg" id="om-svk"><button type="button" data-k="mine">My saving</button><button type="button" data-k="theirs">Their saving</button></div>' +
+        '<div class="hint" id="om-svhelp"></div></div>' : '') +
       '<div class="note" id="om-help"></div>' +
       '<label class="fld"><span>Person</span><input type="text" id="om-person" list="om-people" value="' + esc(r ? r[2] : (opts.person || '')) + '" placeholder="Choose or type a new name" autocomplete="off"><datalist id="om-people">' + people.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist></label>' +
       '<div class="row2"><div class="fld"><span class="lbl" style="display:flex;align-items:center;gap:10px">Amount <span class="cur" id="om-cur"><button type="button" data-c="BDT">৳</button>' + (usdOk ? '<button type="button" data-c="USD">$</button>' : '') + '</span></span>' +
         '<input type="text" inputmode="decimal" id="om-amt" value="' + esc(r ? ra.v : (opts.amount || '')) + '" placeholder="what moved in your account"></div>' +
-        (feeOk ? '<label class="fld"><span>My fee (optional)</span><input type="text" inputmode="decimal" id="om-fee" value="' + esc(r && isNum(r[9]) ? r[9] : (opts.fee || '')) + '" placeholder="0"></label>' : '<div></div>') + '</div>' +
+        (feeOk ? '<label class="fld" id="om-feefld"><span>My fee (optional)</span><input type="text" inputmode="decimal" id="om-fee" value="' + esc(r && isNum(r[9]) ? r[9] : (opts.fee || '')) + '" placeholder="0"></label>' : '<div></div>') + '</div>' +
       '<div class="fld"><span class="lbl" id="om-acctlbl">Account (where the money went in or out)</span><div class="chips" id="om-acct"></div><span class="hint" id="om-accthint"></span></div>' +
       dateField('om-date', r ? (isNum(r[1]) ? sToIso(r[1]) : '') : (opts.date || D.today)) +
       '<label class="fld"><span>Note</span><input type="text" id="om-note" value="' + esc(r ? r[6] : (opts.note || '')) + '" placeholder="e.g. Medicines, top-up, rent share" autocomplete="off"></label>' +
@@ -3443,7 +3534,7 @@ img[data-ph]:not([src]) { opacity: 0; }
         // an entry that already uses one keeps it
         const accts = () => cur === 'USD' ? (D.lists.usdAccounts || []) : (D.lists.accounts || []).filter(x => !LOCKED.test(x) || (r && x === r[5]));
         const f$ = n => fmtCur(cur, n);
-        const amt = () => toNum($('om-amt').value), fee = () => feeOk ? (toNum($('om-fee').value) || 0) : 0;
+        const amt = () => toNum($('om-amt').value), fee = () => feeOk && !sv ? (toNum($('om-fee').value) || 0) : 0;
         const autoBill = () => { const a = amt(); return a > 0 ? Math.round((dir === 'in' ? a - fee() : a + fee()) * 100) / 100 : NaN; };
         // version 11.1: the person's balance (by their bill) with the amount on the bill, while you type
         const holds = new Map(peopleAll().map(x => [x.name, x]));
@@ -3461,8 +3552,20 @@ img[data-ph]:not([src]) { opacity: 0; }
         const paint = () => {
           root.querySelectorAll('#om-dir button').forEach(x => x.classList.toggle('on', x.dataset.d === dir));
           root.querySelectorAll('#om-cur button').forEach(x => x.classList.toggle('on', x.dataset.c === cur));
-          $('om-help').textContent = (dir === 'in' ? 'Money in: money you received or keep for this person.' : 'Money out: money you paid out for this person or gave back.') +
+          $('om-help').textContent = sv ? (dir === 'in' ? 'Money in: added to the saving.' : 'Money out: taken from the saving (for example something you paid from it, or money given back).') :
+            (dir === 'in' ? 'Money in: money you received or keep for this person.' : 'Money out: money you paid out for this person or gave back.') +
             (feeOk ? ' My fee is your money: their bill shows the amount ' + (dir === 'in' ? 'minus' : 'plus') + ' your fee, and never shows the fee.' : '');
+          if ($('om-sv')) {   // version 14.2
+            $('om-svk').hidden = !sv;
+            root.querySelectorAll('#om-svk button').forEach(x => x.classList.toggle('on', x.dataset.k === sv));
+            $('om-svhelp').innerHTML = !sv ? 'Tick it when this money is a saving: yours kept with this person, or theirs kept with you. Untick it for normal money in / out.' :
+              (sv === 'mine' ? '<b>My saving:</b> your own money kept with this person (or in their account). It counts as yours, not as money you hold for them, and nobody owes anybody.'
+                : '<b>Their saving:</b> their money that they keep with you. It is not on their bill and not a debt; it still counts as money you hold for others.') +
+              (r && b ? ' <b>This entry is on their bill now:</b> saving it as a saving takes it off the bill (Undo is in Change history).' : '');
+            $('om-person').placeholder = sv === 'mine' ? 'Who keeps it (empty: My savings)' : 'Choose or type a new name';
+          }
+          $('om-bill').hidden = !!sv;
+          if ($('om-feefld')) $('om-feefld').hidden = !!sv;
           if (acct && accts().indexOf(acct) < 0) acct = '';
           $('om-acct').innerHTML = chipsHtml(['(none)'].concat(accts()), acct || '(none)', 'acct');
           pickChips($('om-acct'), 'acct', v => { acct = v === '(none)' ? '' : v; });
@@ -3479,6 +3582,15 @@ img[data-ph]:not([src]) { opacity: 0; }
         };
         root.querySelector('#om-dir').addEventListener('click', e => { const x = e.target.closest('button'); if (x) { dir = x.dataset.d; putBill(); paint(); } });
         root.querySelector('#om-cur').addEventListener('click', e => { const x = e.target.closest('button'); if (x) { cur = x.dataset.c; paint(); } });
+        if ($('om-sv')) {   // version 14.2: tick Saving, and whose
+          $('om-svon').addEventListener('change', e => {
+            if (e.target.checked && !svOk()) { e.target.checked = false; return toast('Savings need the new Code.gs: paste it in Apps Script and deploy a new version.', true); }
+            sv = e.target.checked ? svLast : '';
+            if (!sv && !b) { billOn = true; putBill(); }   // normal money in / out goes on their bill again
+            paint();
+          });
+          root.querySelector('#om-svk').addEventListener('click', e => { const x = e.target.closest('button'); if (x) { sv = svLast = x.dataset.k; paint(); } });
+        }
         $('om-amt').addEventListener('input', () => { putBill(); paint(); });
         if (feeOk) $('om-fee').addEventListener('input', () => { manualAmt = false; putBill(); paint(); });
         $('om-note').addEventListener('input', () => { putBill(); paint(); });
@@ -3508,27 +3620,29 @@ img[data-ph]:not([src]) { opacity: 0; }
         if ($('om-bedit')) $('om-bedit').addEventListener('click', () => { closeSheet(); pfpForm({ row: b[0] }); });
         wireDates(root); paint();
         $('om-save').addEventListener('click', async () => {
-          const a = amt(), person = $('om-person').value.trim(), f = fee();
+          const a = amt(), person = $('om-person').value.trim() || (sv === 'mine' ? 'My savings' : ''), f = fee();
           if (!person) return toast('Choose or type the person.', true);
           if (!(a > 0)) return toast('Type the amount.', true);
           if (f && dir === 'in' && f >= a) return toast('The fee must be less than the amount.', true);
           const bv = toNum($('om-bamt').value);
-          if (billOn && !(bv > 0)) return toast('Type the amount on the bill.', true);
+          if (billOn && !sv && !(bv > 0)) return toast('Type the amount on the bill.', true);
           const p = { uid: uid(), row: r ? r[0] : null, orig: r ? r[2] : null, date: $('om-date').value, person: person, inn: dir === 'in' ? a : '', out: dir === 'out' ? a : '', cur: cur, acct: acct, note: $('om-note').value.trim(),
-            fee: feeOk ? (f || '') : undefined, bill: billOn ? { amt: bv, note: $('om-bnote').value.trim() } : (r ? null : false) };
-          const base = (dir === 'in' ? 'Money in ' : 'Money out ') + fmtCur(cur, a) + ' saved for ' + person + (f ? ' (your fee ' + fmtCur(cur, f) + ')' : '');
+            fee: feeOk ? (f || '') : undefined, bill: billOn && !sv ? { amt: bv, note: $('om-bnote').value.trim() } : (r ? null : false) };
+          if (svOk()) p.saving = sv;   // version 14.2: '' = normal money in / out
+          const base = sv ? (dir === 'in' ? 'Added ' : 'Taken out ') + fmtCur(cur, a) + (dir === 'in' ? ' to ' : ' from ') + (sv === 'mine' ? 'your saving with ' + person : person + '’s saving')
+            : (dir === 'in' ? 'Money in ' : 'Money out ') + fmtCur(cur, a) + ' saved for ' + person + (f ? ' (your fee ' + fmtCur(cur, f) + ')' : '');
           if (!r) {
             const same = sameOm(p.date ? isoToS(p.date) : NaN, person, dir, cur, a, acct);   // version 10
             if (same.length && !againOk(person + ': ' + (dir === 'in' ? 'money in ' : 'money out ') + fmtCur(cur, a) + (acct ? ' (' + shortAcct(acct) + ')' : ''), same.length, isoToS(p.date))) return;
-            queueAdd('omAdd', p, person + ': ' + (dir === 'in' ? 'money in ' : 'money out ') + fmtCur(cur, a) + ' (People)'); toast(base + (navigator.onLine ? '' : ' · kept on your phone until you are online')); closeSheet(); return;
+            queueAdd('omAdd', p, person + ': ' + (dir === 'in' ? 'money in ' : 'money out ') + fmtCur(cur, a) + (sv ? ' (saving)' : ' (People)')); toast(base + (navigator.onLine ? '' : ' · kept on your phone until you are online')); closeSheet(); return;
           }
-          try { await save('omUpdate', p, x => base + (x && x.pfp === 'bill' ? ' · bill line set as you typed it' : x && x.pfp === 'updated' ? ' · bill line updated' : ''), $('om-save')); closeSheet(); } catch (e) { /* shown */ }
+          try { await save('omUpdate', p, x => base + (x && x.pfp === 'bill' ? ' · bill line set as you typed it' : x && x.pfp === 'updated' ? ' · bill line updated' : x && x.pfp === 'saving' ? ' · taken off their bill (Undo is in Change history)' : ''), $('om-save')); closeSheet(); } catch (e) { /* shown */ }
         });
         if ($('om-del')) $('om-del').addEventListener('click', async () => {
-          if (!confirm('Delete this entry for ' + r[2] + '?' + (b && b[7] === 'edited' ? ' Its bill line was set by you, so it stays on the bill (delete it there if you want).' : ' Its bill line goes too.'))) return;
+          if (!confirm('Delete this entry for ' + r[2] + '?' + (b && b[7] === 'edited' ? ' Its bill line was set by you, so it stays on the bill (delete it there if you want).' : b ? ' Its bill line goes too.' : ''))) return;
           try { await save('omDelete', { row: r[0], orig: r[2] }, x => x && x.pfp === 'kept' ? 'Deleted. Your bill line stays on the bill.' : x && x.pfp === 'removed' ? 'Deleted, and taken off the bill' : 'Deleted', $('om-del')); closeSheet(); } catch (e) { /* shown */ }
         });
-        if (!r && window.innerWidth >= 720) $(opts.person ? 'om-amt' : 'om-person').focus();
+        if (!r && window.innerWidth >= 720) $(opts.person || sv === 'mine' ? 'om-amt' : 'om-person').focus();
       });
     if (!r) phNewField();   // version 14: a photo saved with the new entry
   }
@@ -4847,7 +4961,7 @@ img[data-ph]:not([src]) { opacity: 0; }
     }
     if (s === 'om') {
       const a = amtOf(r, UI.om);
-      return { title: r[2], sub: [(a.dir === 'in' ? 'Money in' : 'Money out') + ' (People)', r[6], isNum(r[9]) ? 'your fee ' + fmtCur(a.cur, r[9]) : ''].filter(Boolean).join(' · '), v: a.v, dir: a.dir, cur: a.cur, day: r[1], acct: r[5] };
+      return { title: r[2], sub: [(a.dir === 'in' ? 'Money in' : 'Money out') + (svKind(r) === 'mine' ? ' (my saving)' : svKind(r) === 'theirs' ? ' (their saving)' : ' (People)'), r[6], isNum(r[9]) ? 'your fee ' + fmtCur(a.cur, r[9]) : ''].filter(Boolean).join(' · '), v: a.v, dir: a.dir, cur: a.cur, day: r[1], acct: r[5] };
     }
     if (s === 'pfp') {
       const a = amtOf(r, UI.pfp);
@@ -5433,8 +5547,8 @@ img[data-ph]:not([src]) { opacity: 0; }
     const b = (k, t) => '<button type="button" class="btn btn-ghost btn-sm" data-act="acct-new" data-k="' + k + '" data-acct="' + esc(a) + '">' + t + '</button>';
     const usdA = isUsdAcct(a);
     return '<div class="acct-new"><span class="lbl">Add to ' + esc(shortAcct(a)) + (phOn() ? ' (with a photo if you like)' : '') + '</span><div class="btnrow">' +
-      (usdA ? b('om-in', '+ Money in') + b('om-out', '− Money out') + b('conv', '💱 Dollars to taka')
-        : b('in', '+ Money in') + (LOCKED.test(a) ? '' : b('exp', '− Spent')) + b('move', '🔁 Move money') + (LOCKED.test(a) ? '' : b('om-in', '👥 For a person'))) + '</div></div>';
+      (usdA ? b('om-in', '+ Money in') + b('om-out', '− Money out') + (svOk() ? b('save', '🐷 Saving') : '') + b('conv', '💱 Dollars to taka')
+        : b('in', '+ Money in') + (LOCKED.test(a) ? '' : b('exp', '− Spent')) + b('move', '🔁 Move money') + (LOCKED.test(a) ? '' : b('om-in', '👥 For a person') + (svOk() ? b('save', '🐷 Saving') : ''))) + '</div></div>';
   }
 
   /* =================== version 14: statements as PDF files, made on this phone =================== */
@@ -5806,6 +5920,8 @@ img[data-ph]:not([src]) { opacity: 0; }
       photos: photos.map(p => ({ id: p.id, w: p.w, h: p.h, cap: caps(p) })), foot: name + ' · ' + period
     };
   }
+  // version 14.2: savings need the new Code.gs (the app hides the Saving tick until then)
+  const v14saveNote = () => D && D.v14 && D.v14save !== true && !IN_GAS ? '<div class="note warn"><b>New: savings</b> (tick “Saving” on a Money in or Money out: your own money kept with someone, or theirs kept with you, never on a bill and never a debt). One more step: paste the new <b>Code.gs</b> in Apps Script, then Deploy → Manage deployments → ✏️ → New version.</div>' : '';
   const v14Note = () => D && !D.v14 && !IN_GAS ? '<div class="note warn"><b>New: photos of your transactions</b> (screenshots and receipts on accounts, entries and people, and PDF statements with them). One more step: paste the new <b>Code.gs</b> in Apps Script, then Deploy → Manage deployments → ✏️ → New version.</div>' : '';
 
   const ACT = {
@@ -5844,7 +5960,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       try { await save('bazarRemove', { row: b[0], item: b[2] }, 'Removed ' + b[2]); D.bazar = D.bazar.filter(x => x !== b); render(); } catch (e) { /* shown */ } },
     'bz-unbuy': async el => { const b = (D.bazar || []).find(x => x[0] === +el.dataset.row); if (!b) return;
       try { await save('bazarUnbuy', { row: b[0], item: b[2] }, b[2] + ' is back on the list'); b[1] = 'To buy'; b[8] = ''; render(); } catch (e) { /* shown */ } },
-    'om-add': el => omForm({ person: el.dataset.person, dir: el.dataset.dir }),
+    'om-add': el => omForm({ person: el.dataset.person, dir: el.dataset.dir, saving: el.dataset.saving, cur: el.dataset.cur, acct: el.dataset.acct }),
     'om-edit': el => { const r = (D.om || []).find(x => x[0] === +el.dataset.row); if (r) phOpenEntry('om', r); else omForm({ row: +el.dataset.row }); },
     'amt-edit': el => amountForm(el.dataset.kind, +el.dataset.row),   // version 11
     'copy-text': () => { if (S.page === 'person' || S.page === 'pfperson') sentBill(S.arg); const t = $('p-text'); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } if (!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('Copied'), () => toast('Select the text and copy it', true)); else toast(ok ? 'Copied' : 'Select the text and copy it', !ok); },
@@ -5955,6 +6071,7 @@ img[data-ph]:not([src]) { opacity: 0; }
       const a = el.dataset.acct, k = el.dataset.k;
       if (k === 'conv') return convForm(null, { from: a });
       if (k === 'om-in' || k === 'om-out') return omForm({ dir: k === 'om-in' ? 'in' : 'out', cur: isUsdAcct(a) ? 'USD' : 'BDT', acct: a });
+      if (k === 'save') return omForm({ dir: 'in', cur: isUsdAcct(a) ? 'USD' : 'BDT', acct: a, saving: 'mine' });   // version 14.2
       entryForm({ type: k, acct: a });
     },
     'work-edit': el => { const r = ((D.work || {}).rows || []).find(x => x[0] === +el.dataset.row); if (!r) return; if (r[9]) return queueSheet(); workForm({ row: r[0] }); },
